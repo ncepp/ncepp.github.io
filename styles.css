@@ -320,3 +320,37 @@ body[data-theme="dark"] .theme-options{background:#111522}
 body[data-theme="dark"] .theme-options button[aria-pressed="true"]{color:#26321b}
 body[data-theme="dark"] .settings-close{background:#111522;color:var(--text)}
 body[data-theme="dark"] .toast{background:#eef1fa;color:#171d2b}
+
+
+/* Navigation haute : paramètres et trophées toujours accessibles */
+.topbar{position:relative;z-index:10}
+.top-actions{display:flex;align-items:center;gap:7px}
+.top-action{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--text);padding:8px 11px;font:800 9px "DM Mono",monospace;cursor:pointer;white-space:nowrap}
+.top-action:active{transform:translateY(1px)}
+body[data-theme="dark"] .top-action{background:var(--panel);border-color:var(--line);color:var(--text)}
+.trophies-backdrop{position:fixed;inset:0;z-index:21;display:grid;place-items:center;padding:16px;background:rgba(20,23,38,.5);backdrop-filter:blur(5px)}
+.trophies-backdrop[hidden]{display:none}
+.trophies-panel{width:min(440px,100%);max-height:min(82svh,680px);overflow:auto;padding:21px;border:1px solid var(--line);border-radius:23px;background:var(--panel);color:var(--text);box-shadow:0 24px 80px #0005}
+.trophies-panel .settings-header{margin-bottom:10px}
+.trophies-panel .settings-header h2{font-size:23px}
+.trophies-summary{margin:0 0 13px;color:var(--muted);font:10px "DM Mono",monospace}
+.trophy-list{display:grid;gap:8px}
+.trophy-item{display:flex;align-items:center;gap:11px;padding:11px;border:1px solid var(--line);border-radius:13px;background:var(--bg)}
+.trophy-item.locked{opacity:.55}
+.trophy-item.unlocked{border-color:#9acb4f;background:color-mix(in srgb,var(--lime) 10%,var(--panel))}
+.trophy-icon{display:grid;place-items:center;flex:0 0 37px;width:37px;height:37px;border-radius:11px;background:var(--panel);font-size:19px}
+.trophy-details{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.trophy-details strong{font-size:11px}
+.trophy-details small{color:var(--muted);font-size:9px;line-height:1.35}
+.trophy-count{font:900 12px "DM Mono",monospace;color:var(--text)}
+body[data-theme="dark"] .trophy-item{background:#141a29}
+body[data-theme="dark"] .trophy-item.unlocked{background:#26351f;border-color:#789d43}
+@media(max-width:600px){
+  .topbar{padding:0 10px}
+  .top-actions{gap:5px}
+  .top-action{padding:7px 8px;font-size:8px;gap:4px}
+}
+@media(max-width:370px){
+  .top-action{padding:7px 6px;font-size:7px}
+  .top-action span{letter-spacing:-.2px}
+}
