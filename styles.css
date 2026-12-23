@@ -261,3 +261,14 @@ body.game-active.combo-burst{
 .legend-near i{background:#8eb8ff}
 .legend-perfect i{background:#b7a0f4;box-shadow:0 0 0 2px #b7a0f430}
 @media(max-width:600px){.precision-legend{gap:12px;margin:6px 0 0;font-size:7px}.precision-legend i{width:7px;height:7px}}
+
+
+/* Optimisation mobile : garder les effets sans filtres coûteux */
+@media(max-width:600px){
+  .screen-fx{opacity:.58}
+  .glow-a,.glow-b{animation:none!important}
+  .arena-wrap.hit-flash{filter:none!important}
+  body.combo-burst .home-screen,
+  body.combo-burst .topbar,
+  body.combo-burst .game-screen{animation:none!important}
+}
