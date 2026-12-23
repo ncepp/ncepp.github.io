@@ -862,6 +862,8 @@ renderTrophies();
 const settingsBackdrop = $('settings-backdrop');
 const settingsSound = $('settings-sound');
 const themeSlider = $('theme-slider');
+const themeLight = $('theme-light');
+const themeDark = $('theme-dark');
 
 function applyTheme() {
   document.body.dataset.theme = theme;
@@ -870,7 +872,10 @@ function applyTheme() {
   if (themeSlider) {
     themeSlider.value = theme === 'dark' ? '100' : '0';
     themeSlider.setAttribute('aria-valuetext', theme === 'dark' ? 'Mode sombre' : 'Mode clair');
+    $('theme-options').dataset.themePosition = theme;
   }
+  themeLight.setAttribute('aria-pressed', String(theme === 'light'));
+  themeDark.setAttribute('aria-pressed', String(theme === 'dark'));
 }
 
 function updateSoundControl() {
@@ -895,19 +900,18 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !settingsBackdrop.hidden) closeSettings();
 });
 
+function setTheme(next) {
+  theme = next;
+  applyTheme();
+  persist();
+}
+themeLight.addEventListener('click', () => setTheme('light'));
+themeDark.addEventListener('click', () => setTheme('dark'));
 themeSlider.addEventListener('input', () => {
   const position = Number(themeSlider.value);
-  if (position <= 40) {
-    theme = 'light';
-    applyTheme();
-    persist();
-  } else if (position >= 60) {
-    theme = 'dark';
-    applyTheme();
-    persist();
-  } else {
-    themeSlider.setAttribute('aria-valuetext', theme === 'dark' ? 'Au milieu · mode sombre conservé' : 'Au milieu · mode clair conservé');
-  }
+  if (position <= 40) setTheme('light');
+  else if (position >= 60) setTheme('dark');
+  else themeSlider.setAttribute('aria-valuetext', theme === 'dark' ? 'Au milieu · mode sombre conservé' : 'Au milieu · mode clair conservé');
 });
 settingsSound.addEventListener('click', () => {
   soundOn = !soundOn;
