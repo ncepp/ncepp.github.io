@@ -50,11 +50,113 @@ let perfects = 0;
 let target = { x: 270, w: 100 };
 let soundOn = true;
 let audio = null;
+
+let musicTimer = null;
+let musicStep = 0;
+const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46];
+
+function musicNote(freq, duration, volume, type = 'triangle') {
+  if (!audio || !soundOn) return;
+  const now = audio.currentTime;
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, now);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(volume, now + 0.018);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  osc.connect(gain);
+  gain.connect(audio.destination);
+  osc.start(now);
+  osc.stop(now + duration + 0.02);
+}
+
+function startMusic() {
+  if (!soundOn) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audio = audio || new AC();
+    if (audio.state === 'suspended') audio.resume();
+    if (musicTimer) return;
+    musicStep = 0;
+    const playBeat = () => {
+      if (!soundOn || !audio) return;
+      const note = melody[musicStep % melody.length];
+      musicNote(note, 0.22, 0.012, 'triangle');
+      if (musicStep % 2 === 0) musicNote(note / 2, 0.34, 0.009, 'sine');
+      if (musicStep % 4 === 0) musicNote(130.81, 0.28, 0.006, 'sine');
+      musicStep++;
+    };
+    playBeat();
+    musicTimer = setInterval(playBeat, 300);
+  } catch (e) {}
+}
+
+function stopMusic() {
+  if (musicTimer) clearInterval(musicTimer);
+  musicTimer = null;
+}
 let dailyDone = false;
 let toastTimer = 0;
 let particles = [];
 let floatingTexts = [];
 let hitFlash = 0; // 0 = none, >0 = intensity for visual
+
+const screenFx = document.createElement('canvas');
+screenFx.className = 'screen-fx';
+screenFx.setAttribute('aria-hidden', 'true');
+document.body.appendChild(screenFx);
+const screenCtx = screenFx.getContext('2d');
+let screenParticles = [];
+function resizeScreenFx() {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  screenFx.width = Math.round(window.innerWidth * dpr);
+  screenFx.height = Math.round(window.innerHeight * dpr);
+  screenFx.style.width = window.innerWidth + 'px';
+  screenFx.style.height = window.innerHeight + 'px';
+  screenCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+resizeScreenFx();
+window.addEventListener('resize', resizeScreenFx);
+
+function spawnScreenParticles(count, color) {
+  const w = window.innerWidth, h = window.innerHeight;
+  const cx = w * (0.25 + Math.random() * 0.5);
+  const cy = h * (0.22 + Math.random() * 0.56);
+  for (let i = 0; i < Math.min(count, 42); i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 1.2 + Math.random() * 5;
+    screenParticles.push({
+      x: cx, y: cy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+      life: 1, size: 2 + Math.random() * 4,
+      color: Math.random() > 0.35 ? color : ['#ff8c83','#9a7cff','#35c9bd','#ffcf70'][i % 4]
+    });
+  }
+  if (screenParticles.length > 150) screenParticles.splice(0, screenParticles.length - 150);
+}
+
+function drawScreenFx(dt = 16) {
+  if (!screenCtx) return;
+  screenCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  for (let i = screenParticles.length - 1; i >= 0; i--) {
+    const p = screenParticles[i];
+    p.x += p.vx * dt / 16.67;
+    p.y += p.vy * dt / 16.67;
+    p.vx *= 0.985; p.vy = p.vy * 0.985 + 0.025;
+    p.life -= dt * 0.0009;
+    if (p.life <= 0) { screenParticles.splice(i, 1); continue; }
+    screenCtx.globalAlpha = p.life;
+    screenCtx.fillStyle = p.color;
+    screenCtx.shadowColor = p.color;
+    screenCtx.shadowBlur = 12;
+    screenCtx.beginPath();
+    screenCtx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+    screenCtx.fill();
+  }
+  screenCtx.globalAlpha = 1;
+  screenCtx.shadowBlur = 0;
+}
 
 let stats = { games: 0, total: 0, perfects: 0 };
 const today = new Date().toISOString().slice(0, 10);
@@ -178,6 +280,7 @@ function spawnParticles(x, count = 28, color = comboColor()) {
     });
   }
   if (particles.length > 180) particles.splice(0, particles.length - 180);
+  spawnScreenParticles(Math.max(12, Math.round(count * 0.55)), color);
 }
 
 function spawnFloatingText(x, text, color = '#252b45', size = 17) {
@@ -225,10 +328,27 @@ function draw() {
   const accent = comboColor();
 
   // Target zone
-  ctx.globalAlpha = 0.34;
-  ctx.fillStyle = accent;
+  // Trois zones lisibles : touché, presque et parfait.
+  ctx.globalAlpha = 0.18;
+  ctx.fillStyle = '#b9ed65';
   ctx.fillRect(target.x, 35, target.w, 110);
+  const centerX = target.x + target.w / 2;
+  const perfectHalf = target.w * 0.18;
+  const nearHalf = target.w * 0.32;
+  ctx.fillStyle = '#8eb8ff';
+  ctx.fillRect(centerX - nearHalf, 35, nearHalf - perfectHalf, 110);
+  ctx.fillRect(centerX + perfectHalf, 35, nearHalf - perfectHalf, 110);
+  ctx.globalAlpha = 0.42;
+  ctx.fillStyle = '#b9ed65';
+  ctx.fillRect(centerX - perfectHalf, 35, perfectHalf * 2, 110);
   ctx.globalAlpha = 1;
+  ctx.strokeStyle = '#668d35';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([4, 4]);
+  [centerX - nearHalf, centerX - perfectHalf, centerX + perfectHalf, centerX + nearHalf].forEach(x => {
+    ctx.beginPath(); ctx.moveTo(x, 35); ctx.lineTo(x, 145); ctx.stroke();
+  });
+  ctx.setLineDash([]);
   ctx.fillStyle = accent;
   ctx.fillRect(target.x, 35, 2, 110);
   ctx.fillRect(target.x + target.w - 2, 35, 2, 110);
@@ -419,6 +539,7 @@ function loop(now) {
   }
 
   updateParticles(dt);
+  drawScreenFx(dt);
   if (hitFlash > 0) hitFlash = Math.max(0, hitFlash - dt * 0.004);
 
   draw();
@@ -561,6 +682,7 @@ function tap() {
     zone();
   }
 
+  drawScreenFx(16);
   draw();
 }
 
@@ -686,6 +808,7 @@ document.querySelectorAll('.mode-option').forEach(b =>
 
 $('sound-toggle').addEventListener('click', () => {
   soundOn = !soundOn;
+  if (soundOn) startMusic(); else stopMusic();
   $('sound-toggle').textContent = 'SON : ' + (soundOn ? 'ON' : 'OFF');
   $('sound-toggle').setAttribute('aria-pressed', String(soundOn));
   persist();
@@ -751,6 +874,8 @@ shareBtn.addEventListener('click', async () => {
 });
 
 document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopMusic();
+  else if (soundOn && document.body.classList.contains('game-active')) startMusic();
   if (document.hidden && state === 'running') {
     state = 'paused';
     cancelAnimationFrame(raf);
@@ -764,7 +889,7 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-window.addEventListener('pagehide', () => cancelAnimationFrame(raf));
+window.addEventListener('pagehide', () => { cancelAnimationFrame(raf); stopMusic(); });
 
 chooseMode('classic');
 reset();
