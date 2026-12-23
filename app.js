@@ -861,15 +861,16 @@ renderTrophies();
 
 const settingsBackdrop = $('settings-backdrop');
 const settingsSound = $('settings-sound');
-const themeLight = $('theme-light');
-const themeDark = $('theme-dark');
+const themeSlider = $('theme-slider');
 
 function applyTheme() {
   document.body.dataset.theme = theme;
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) metaTheme.content = theme === 'dark' ? '#111522' : '#fff8ed';
-  themeLight.setAttribute('aria-pressed', String(theme === 'light'));
-  themeDark.setAttribute('aria-pressed', String(theme === 'dark'));
+  if (themeSlider) {
+    themeSlider.value = theme === 'dark' ? '100' : '0';
+    themeSlider.setAttribute('aria-valuetext', theme === 'dark' ? 'Mode sombre' : 'Mode clair');
+  }
 }
 
 function updateSoundControl() {
@@ -894,15 +895,19 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !settingsBackdrop.hidden) closeSettings();
 });
 
-themeLight.addEventListener('click', () => {
-  theme = 'light';
-  applyTheme();
-  persist();
-});
-themeDark.addEventListener('click', () => {
-  theme = 'dark';
-  applyTheme();
-  persist();
+themeSlider.addEventListener('input', () => {
+  const position = Number(themeSlider.value);
+  if (position <= 40) {
+    theme = 'light';
+    applyTheme();
+    persist();
+  } else if (position >= 60) {
+    theme = 'dark';
+    applyTheme();
+    persist();
+  } else {
+    themeSlider.setAttribute('aria-valuetext', theme === 'dark' ? 'Au milieu · mode sombre conservé' : 'Au milieu · mode clair conservé');
+  }
 });
 settingsSound.addEventListener('click', () => {
   soundOn = !soundOn;
