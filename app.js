@@ -49,6 +49,7 @@ let bestCombo = 0;
 let perfects = 0;
 let target = { x: 270, w: 100 };
 let soundOn = true;
+let theme = 'light';
 let audio = null;
 
 let musicTimer = null;
@@ -168,12 +169,13 @@ try {
   stats = { ...stats, ...(saved.stats || {}) };
   dailyDone = saved.dailyDate === today && !!saved.dailyDone;
   soundOn = saved.soundOn !== false;
+  theme = saved.theme === 'dark' ? 'dark' : 'light';
 } catch (e) {}
 
 function persist() {
   try {
     localStorage.setItem(STORE, JSON.stringify({
-      best, bestScores, stats, dailyDate: today, dailyDone, soundOn
+      best, bestScores, stats, dailyDate: today, dailyDone, soundOn, theme
     }));
   } catch (e) {}
 }
@@ -791,17 +793,61 @@ document.querySelectorAll('.mode-option').forEach(b =>
   b.addEventListener('click', () => chooseMode(b.dataset.mode))
 );
 
-$('sound-toggle').addEventListener('click', () => {
+const settingsBackdrop = $('settings-backdrop');
+const settingsSound = $('settings-sound');
+const themeLight = $('theme-light');
+const themeDark = $('theme-dark');
+
+function applyTheme() {
+  document.body.dataset.theme = theme;
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.content = theme === 'dark' ? '#111522' : '#fff8ed';
+  themeLight.setAttribute('aria-pressed', String(theme === 'light'));
+  themeDark.setAttribute('aria-pressed', String(theme === 'dark'));
+}
+
+function updateSoundControl() {
+  settingsSound.textContent = soundOn ? 'ON' : 'OFF';
+  settingsSound.setAttribute('aria-checked', String(soundOn));
+}
+
+function closeSettings() {
+  settingsBackdrop.hidden = true;
+  $('open-settings').focus();
+}
+
+$('open-settings').addEventListener('click', () => {
+  settingsBackdrop.hidden = false;
+  $('close-settings').focus();
+});
+$('close-settings').addEventListener('click', closeSettings);
+settingsBackdrop.addEventListener('click', event => {
+  if (event.target === settingsBackdrop) closeSettings();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !settingsBackdrop.hidden) closeSettings();
+});
+
+themeLight.addEventListener('click', () => {
+  theme = 'light';
+  applyTheme();
+  persist();
+});
+themeDark.addEventListener('click', () => {
+  theme = 'dark';
+  applyTheme();
+  persist();
+});
+settingsSound.addEventListener('click', () => {
   soundOn = !soundOn;
   if (soundOn) startMusic(); else stopMusic();
-  $('sound-toggle').textContent = 'SON : ' + (soundOn ? 'ON' : 'OFF');
-  $('sound-toggle').setAttribute('aria-pressed', String(soundOn));
+  updateSoundControl();
   persist();
   if (soundOn) beep(660, 0.08);
 });
 
-$('sound-toggle').textContent = 'SON : ' + (soundOn ? 'ON' : 'OFF');
-$('sound-toggle').setAttribute('aria-pressed', String(soundOn));
+applyTheme();
+updateSoundControl();
 
 best = Number(bestScores[mode]) || 0;
 $('home-record').textContent = 'RECORD ' + modes[mode].name + ' : ' + best;
