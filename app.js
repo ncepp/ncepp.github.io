@@ -157,7 +157,7 @@ function drawScreenFx(dt = 16) {
 
 }
 
-let stats = { games: 0, total: 0, perfects: 0 };
+let stats = { games: 0, total: 0, perfects: 0, badges: {} };
 const today = new Date().toISOString().slice(0, 10);
 
 // Load saved data
@@ -167,6 +167,7 @@ try {
   if (!saved.bestScores) bestScores.classic = Number(saved.best) || 0;
   best = Number(bestScores.classic) || 0;
   stats = { ...stats, ...(saved.stats || {}) };
+  stats.badges = { ...(saved.stats && saved.stats.badges || {}) };
   dailyDone = saved.dailyDate === today && !!saved.dailyDone;
   soundOn = saved.soundOn !== false;
   theme = saved.theme === 'dark' ? 'dark' : 'light';
@@ -543,16 +544,23 @@ function finish() {
   $('result-detail').textContent = score + ' points · niveau ' + level + ' · ' + perfects + ' précision(s) parfaite(s).';
 
   const earned = [];
-  if (score >= 100) earned.push('🔥 Premier centenaire');
-  if (score >= 500) earned.push('⚡ Machine de guerre');
-  if (score >= 1500) earned.push('👑 Légende');
-  if (bestCombo >= 5) earned.push('🎯 Série de 5');
-  if (bestCombo >= 10) earned.push('🔥 Série de 10');
-  if (perfects >= 3) earned.push('💎 Œil de lynx');
-  if (perfects >= 8) earned.push('👁️ Vision laser');
+  if (score >= 100) earned.push('centenaire');
+  if (score >= 500) earned.push('machine');
+  if (score >= 1500) earned.push('legende');
+  if (bestCombo >= 5) earned.push('serie5');
+  if (bestCombo >= 10) earned.push('serie10');
+  if (perfects >= 3) earned.push('lynx');
+  if (perfects >= 8) earned.push('laser');
+  earned.forEach(id => { stats.badges[id] = (Number(stats.badges[id]) || 0) + 1; });
+  renderTrophies();
 
+  const badgeNames = {
+    centenaire:'🔥 Premier centenaire', machine:'⚡ Machine de guerre',
+    legende:'👑 Légende', serie5:'🎯 Série de 5',
+    serie10:'🔥 Série de 10', lynx:'💎 Œil de lynx', laser:'👁️ Vision laser'
+  };
   $('achievement').textContent = earned.length
-    ? 'BADGES : ' + earned.join(' · ')
+    ? 'BADGES : ' + earned.map(id => badgeNames[id]).join(' · ')
     : 'Continue : tes premiers badges sont à portée !';
 
   stats.games++;
@@ -792,6 +800,64 @@ $('home-play').addEventListener('click', () => {
 document.querySelectorAll('.mode-option').forEach(b =>
   b.addEventListener('click', () => chooseMode(b.dataset.mode))
 );
+
+const trophyDefinitions = [
+  {id:'centenaire',icon:'🔥',name:'Premier centenaire',desc:'Atteins 100 points en une partie.'},
+  {id:'machine',icon:'⚡',name:'Machine de guerre',desc:'Atteins 500 points en une partie.'},
+  {id:'legende',icon:'👑',name:'Légende',desc:'Atteins 1 500 points en une partie.'},
+  {id:'serie5',icon:'🎯',name:'Série de 5',desc:'Réalise un combo de 5.'},
+  {id:'serie10',icon:'🔥',name:'Série de 10',desc:'Réalise un combo de 10.'},
+  {id:'lynx',icon:'💎',name:'Œil de lynx',desc:'Fais 3 précisions parfaites en une partie.'},
+  {id:'laser',icon:'👁️',name:'Vision laser',desc:'Fais 8 précisions parfaites en une partie.'}
+];
+function renderTrophies() {
+  const list = $('trophy-list');
+  if (!list) return;
+  list.replaceChildren();
+  let total = 0;
+  trophyDefinitions.forEach(badge => {
+    const count = Number(stats.badges[badge.id]) || 0;
+    total += count;
+    const item = document.createElement('div');
+    item.className = 'trophy-item' + (count ? ' unlocked' : ' locked');
+    const icon = document.createElement('span');
+    icon.className = 'trophy-icon';
+    icon.textContent = count ? badge.icon : '🔒';
+    const details = document.createElement('div');
+    details.className = 'trophy-details';
+    const name = document.createElement('strong');
+    name.textContent = badge.name;
+    const desc = document.createElement('small');
+    desc.textContent = badge.desc;
+    details.append(name, desc);
+    const number = document.createElement('span');
+    number.className = 'trophy-count';
+    number.textContent = '×' + count;
+    item.append(icon, details, number);
+    list.appendChild(item);
+  });
+  $('trophies-summary').textContent = total + ' badge' + (total > 1 ? 's' : '') + ' obtenu' + (total > 1 ? 's' : '') + ' · ' + trophyDefinitions.filter(b => (Number(stats.badges[b.id]) || 0) > 0).length + '/' + trophyDefinitions.length + ' types débloqués';
+}
+const trophiesBackdrop = $('trophies-backdrop');
+$('open-trophies').addEventListener('click', () => {
+  renderTrophies();
+  trophiesBackdrop.hidden = false;
+  $('close-trophies').focus();
+});
+$('close-trophies').addEventListener('click', () => {
+  trophiesBackdrop.hidden = true;
+  $('open-trophies').focus();
+});
+trophiesBackdrop.addEventListener('click', event => {
+  if (event.target === trophiesBackdrop) trophiesBackdrop.hidden = true;
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !trophiesBackdrop.hidden) {
+    trophiesBackdrop.hidden = true;
+    $('open-trophies').focus();
+  }
+});
+renderTrophies();
 
 const settingsBackdrop = $('settings-backdrop');
 const settingsSound = $('settings-sound');
