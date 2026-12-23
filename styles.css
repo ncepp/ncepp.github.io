@@ -214,3 +214,39 @@ body.combo-burst .score-row strong:first-child{animation:pixel-score-pop .35s cu
 @media(prefers-reduced-motion:reduce){
   .arena-wrap.arena-shake,body.combo-burst .score-row strong:first-child{animation:none!important}
 }
+
+
+/* Pixel Rush — ambiance animée sur tout l'écran */
+.screen-fx{
+  position:fixed;inset:0;z-index:3;pointer-events:none;
+  display:block;mix-blend-mode:screen;opacity:.9;
+}
+.glow-a{animation:pixel-glow-drift-a 9s ease-in-out infinite alternate}
+.glow-b{animation:pixel-glow-drift-b 11s ease-in-out infinite alternate}
+@keyframes pixel-glow-drift-a{
+  0%{transform:translate3d(0,-8vh,0) scale(.85);opacity:.14}
+  100%{transform:translate3d(42vw,28vh,0) scale(1.45);opacity:.32}
+}
+@keyframes pixel-glow-drift-b{
+  0%{transform:translate3d(0,8vh,0) scale(1);opacity:.13}
+  100%{transform:translate3d(-38vw,-24vh,0) scale(1.4);opacity:.3}
+}
+body.combo-burst .home-screen,
+body.combo-burst .topbar,
+body.combo-burst .game-screen{
+  animation:pixel-fullscreen-pulse .62s ease-out;
+}
+@keyframes pixel-fullscreen-pulse{
+  0%,100%{filter:none}
+  35%{filter:brightness(1.08) saturate(1.25)}
+}
+body.game-active.combo-burst{
+  background-image:
+    radial-gradient(ellipse at 12% 8%,color-mix(in srgb,var(--combo-color) 28%,transparent),transparent 40%),
+    radial-gradient(ellipse at 92% 78%,color-mix(in srgb,var(--combo-color) 24%,transparent),transparent 42%),
+    radial-gradient(ellipse at 50% 50%,#fff8ed 0%,var(--bg) 100%);
+}
+@media(prefers-reduced-motion:reduce){
+  .glow-a,.glow-b{animation:none!important}
+  body.combo-burst .home-screen,body.combo-burst .topbar,body.combo-burst .game-screen{animation:none!important}
+}
