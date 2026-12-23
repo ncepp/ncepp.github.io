@@ -155,30 +155,38 @@ function zone() {
   target.x = 48 + Math.random() * (W - 96 - target.w);
 }
 
-// Particle system for Perfect hits
-function spawnParticles(x, count = 14) {
+// Système de particules renforcé : explosion, étincelles et traînées
+function spawnParticles(x, count = 28, color = comboColor()) {
+  const palette = [color, '#ff8c83', '#9a7cff', '#35c9bd', '#ffcf70', '#ffffff'];
   for (let i = 0; i < count; i++) {
-    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-    const speed = 1.8 + Math.random() * 3.5;
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.7;
+    const speed = 2.2 + Math.random() * 6.2;
     particles.push({
-      x,
-      y: 90,
+      x: x + (Math.random() - 0.5) * 12,
+      y: 90 + (Math.random() - 0.5) * 16,
       vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed - 1.5,
+      vy: Math.sin(angle) * speed - 1.8,
       life: 1,
-      color: comboColor(),
-      size: 2.5 + Math.random() * 3
+      color: palette[Math.floor(Math.random() * palette.length)],
+      size: 2 + Math.random() * 5,
+      rotation: Math.random() * Math.PI,
+      spin: (Math.random() - 0.5) * 0.22,
+      shape: Math.random() > 0.55 ? 'square' : 'spark'
     });
   }
+  if (particles.length > 180) particles.splice(0, particles.length - 180);
 }
 
 function updateParticles(dt) {
+  const step = Math.min(2, dt / 16.67);
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i];
-    p.x += p.vx * dt * 0.06;
-    p.y += p.vy * dt * 0.06;
-    p.vy += 0.12; // gravity
-    p.life -= dt * 0.0018;
+    p.x += p.vx * step;
+    p.y += p.vy * step;
+    p.vx *= Math.pow(0.985, step);
+    p.vy = p.vy * Math.pow(0.99, step) + 0.13 * step;
+    p.rotation += p.spin * step;
+    p.life -= dt * (p.shape === 'spark' ? 0.00125 : 0.00105);
     if (p.life <= 0) particles.splice(i, 1);
   }
 }
@@ -233,14 +241,43 @@ function draw() {
   ctx.font = '10px monospace';
   ctx.fillText('STOP', target.x + target.w / 2 - 13, 25);
 
-  // Particles
+  // Particules lumineuses avec traînées et formes variées
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
   for (const p of particles) {
-    ctx.globalAlpha = Math.max(0, p.life);
+    const alpha = Math.max(0, p.life);
+    const radius = Math.max(0.5, p.size * alpha);
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = p.color;
     ctx.fillStyle = p.color;
+    ctx.shadowColor = p.color;
+    ctx.shadowBlur = 7 + radius * 2;
+    ctx.lineWidth = Math.max(1, radius * 0.65);
     ctx.beginPath();
-    ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(p.x, p.y);
+    ctx.lineTo(p.x - p.vx * 2.5, p.y - p.vy * 2.5);
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rotation);
+    if (p.shape === 'square') {
+      ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(0, -radius * 1.8);
+      ctx.lineTo(radius * 0.55, -radius * 0.35);
+      ctx.lineTo(radius * 1.8, 0);
+      ctx.lineTo(radius * 0.55, radius * 0.35);
+      ctx.lineTo(0, radius * 1.8);
+      ctx.lineTo(-radius * 0.55, radius * 0.35);
+      ctx.lineTo(-radius * 1.8, 0);
+      ctx.lineTo(-radius * 0.55, -radius * 0.35);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
   }
+  ctx.restore();
   ctx.globalAlpha = 1;
 
   // Hit flash overlay
@@ -404,6 +441,9 @@ function tap() {
   }
   if (state !== 'running') return;
 
+  // Retour haptique léger à chaque pression pendant la partie.
+  vibrate(12);
+
   const center = target.x + target.w / 2;
   const dist = Math.abs(pos - center);
   const half = target.w / 2;
@@ -424,13 +464,12 @@ function tap() {
     if (perfect) {
       base += 60;
       perfects++;
-      spawnParticles(pos, 16);
-      vibrate(18);
+      spawnParticles(pos, 48);
     } else if (nearPerfect) {
       base += 25;
-      vibrate(10);
+      spawnParticles(pos, 24, '#8eb8ff');
     } else {
-      vibrate(6);
+      spawnParticles(pos, 12, '#b9ed65');
     }
 
     const points = Math.round(base * multiplier);
@@ -471,14 +510,13 @@ function tap() {
     updateLives();
 
     hitFlash = 1;
+    spawnParticles(pos, 22, '#ff5555');
     arena.classList.remove('hit-flash');
     void arena.offsetWidth;
     arena.classList.add('hit-flash');
 
     feedback.textContent = 'RATÉ ! Encore ' + lives + ' vie(s).';
     beep(150, 0.16, 'sawtooth', 0.045);
-    vibrate([40, 30, 40]);
-
     if (lives <= 0) {
       finish();
       return;
