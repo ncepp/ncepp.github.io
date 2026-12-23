@@ -192,3 +192,25 @@ body.combo-burst .game-card{animation:combo-pop .42s cubic-bezier(.2,.8,.2,1)}
 .game-screen footer a{color:#9292a2;text-decoration:none}
 .game-screen footer a:hover{text-decoration:underline}
 @media(max-width:600px){.info-page{padding:34px 0 28px}.info-lead{font-size:14px}.info-section{margin:22px 0;padding-bottom:18px}.info-section h2{font-size:17px}.info-section p,.info-section li{font-size:13px}.info-footer{align-items:flex-start;flex-direction:column}.home-footer{gap:10px;margin-top:8px}}
+
+
+/* Pixel Rush 2.0 — impacts arcade et retours visuels */
+.arena-wrap.arena-shake{animation:pixel-arena-shake .24s cubic-bezier(.36,.07,.19,.97)}
+@keyframes pixel-arena-shake{
+  0%,100%{transform:translateX(0)}
+  18%{transform:translateX(-4px) rotate(-.25deg)}
+  36%{transform:translateX(4px) rotate(.25deg)}
+  54%{transform:translateX(-3px)}
+  72%{transform:translateX(2px)}
+}
+.arena-wrap:not(.arena-shake){transition:filter .16s ease}
+body.combo-burst .arena-wrap{filter:saturate(1.35) brightness(1.04)}
+body.combo-burst .score-row strong:first-child{animation:pixel-score-pop .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes pixel-score-pop{
+  0%{transform:scale(1)}
+  45%{transform:scale(1.22);color:var(--combo-color)}
+  100%{transform:scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  .arena-wrap.arena-shake,body.combo-burst .score-row strong:first-child{animation:none!important}
+}
