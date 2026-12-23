@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261223-6">
-<script src="app.js?v=20261223-6" defer></script>
+<link rel="stylesheet" href="styles.css?v=20261223-7">
+<script src="app.js?v=20261223-7" defer></script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6236558595801212"
      crossorigin="anonymous"></script>
 </head>
@@ -52,7 +52,7 @@
 <section class="settings-backdrop" id="settings-backdrop" hidden>
   <div class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
     <div class="settings-header"><div><span class="settings-kicker">PERSONNALISATION</span><h2 id="settings-title">Paramètres</h2></div><button class="settings-close" id="close-settings" type="button" aria-label="Fermer les paramètres">✕</button></div>
-    <div class="setting-row"><div><strong>Apparence</strong><small>Choisis ton ambiance de jeu</small></div><div class="theme-slider-wrap"><div class="theme-slider-labels"><span>☀️ Clair</span><span>🌙 Sombre</span></div><input id="theme-slider" class="theme-slider" type="range" min="0" max="100" step="1" value="0" aria-label="Glisser pour choisir le thème : clair à gauche, sombre à droite" aria-valuetext="Mode clair"><small class="theme-slider-hint">Glisse à gauche ou à droite · au milieu, le thème actuel reste actif</small></div></div>
+    <div class="setting-row"><div><strong>Apparence</strong><small>Choisis ton ambiance de jeu</small></div><div class="theme-options theme-options-draggable" id="theme-options" role="group" aria-label="Choisir le thème"><span class="theme-option-highlight" id="theme-option-highlight" aria-hidden="true"></span><button id="theme-light" type="button" aria-pressed="true">☀️ Clair</button><button id="theme-dark" type="button" aria-pressed="false">🌙 Sombre</button><input id="theme-slider" class="theme-slider-hitbox" type="range" min="0" max="100" step="1" value="0" aria-label="Glisser entre le mode clair et le mode sombre" aria-valuetext="Mode clair"></div></div>
     <div class="setting-row"><div><strong>Son</strong><small>Musique et effets sonores</small></div><button id="settings-sound" class="setting-switch" type="button" role="switch" aria-checked="true">ON</button></div>
     <p class="settings-note">Tes préférences sont enregistrées automatiquement.</p>
   </div>
