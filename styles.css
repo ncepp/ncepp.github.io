@@ -259,5 +259,5 @@ body.game-active.combo-burst{
 .precision-legend i{display:inline-block;width:8px;height:8px;border-radius:2px}
 .legend-hit i{background:#b9ed65}
 .legend-near i{background:#8eb8ff}
-.legend-perfect i{background:#668d35;box-shadow:0 0 0 2px #668d3530}
+.legend-perfect i{background:#b7a0f4;box-shadow:0 0 0 2px #b7a0f430}
 @media(max-width:600px){.precision-legend{gap:12px;margin:6px 0 0;font-size:7px}.precision-legend i{width:7px;height:7px}}
