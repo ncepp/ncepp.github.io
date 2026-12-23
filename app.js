@@ -798,6 +798,7 @@ backHomeBtn.addEventListener('click', () => {
 });
 
 $('home-play').addEventListener('click', () => {
+  startMusic();
   document.body.classList.add('game-active');
   window.scrollTo(0, 0);
 });
