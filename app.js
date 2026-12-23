@@ -53,6 +53,7 @@ let audio = null;
 let dailyDone = false;
 let toastTimer = 0;
 let particles = [];
+let floatingTexts = [];
 let hitFlash = 0; // 0 = none, >0 = intensity for visual
 
 let stats = { games: 0, total: 0, perfects: 0 };
@@ -133,6 +134,8 @@ function comboMilestone() {
   showToast('COMBO ×' + combo + ' ! Continue la série !');
   beep(680 + tier * 90, 0.18, 'triangle', 0.06);
   vibrate([30, 40, 30]);
+  spawnParticles(pos, 64, comboColor());
+  spawnFloatingText(pos, 'COMBO ×' + combo + ' !', comboColor(), 20);
 }
 
 function saveBest() {
@@ -177,6 +180,11 @@ function spawnParticles(x, count = 28, color = comboColor()) {
   if (particles.length > 180) particles.splice(0, particles.length - 180);
 }
 
+function spawnFloatingText(x, text, color = '#252b45', size = 17) {
+  floatingTexts.push({ x, y: 76, text, color, size, life: 1 });
+  if (floatingTexts.length > 12) floatingTexts.shift();
+}
+
 function updateParticles(dt) {
   const step = Math.min(2, dt / 16.67);
   for (let i = particles.length - 1; i >= 0; i--) {
@@ -188,6 +196,12 @@ function updateParticles(dt) {
     p.rotation += p.spin * step;
     p.life -= dt * (p.shape === 'spark' ? 0.00125 : 0.00105);
     if (p.life <= 0) particles.splice(i, 1);
+  }
+  for (let i = floatingTexts.length - 1; i >= 0; i--) {
+    const t = floatingTexts[i];
+    t.y -= dt * 0.035;
+    t.life -= dt * 0.00135;
+    if (t.life <= 0) floatingTexts.splice(i, 1);
   }
 }
 
@@ -280,6 +294,19 @@ function draw() {
   ctx.restore();
   ctx.globalAlpha = 1;
 
+  // Points flottants et messages de précision
+  for (const t of floatingTexts) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, t.life);
+    ctx.fillStyle = t.color;
+    ctx.font = '900 ' + t.size + 'px Manrope, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.shadowColor = t.color;
+    ctx.shadowBlur = 10;
+    ctx.fillText(t.text, t.x, t.y);
+    ctx.restore();
+  }
+
   // Hit flash overlay
   if (hitFlash > 0) {
     ctx.fillStyle = `rgba(255, 80, 80, ${hitFlash * 0.25})`;
@@ -316,6 +343,7 @@ function reset() {
   cancelAnimationFrame(raf);
   clearComboVisual();
   particles = [];
+  floatingTexts = [];
   hitFlash = 0;
   state = 'ready';
   score = 0;
@@ -464,15 +492,19 @@ function tap() {
     if (perfect) {
       base += 60;
       perfects++;
-      spawnParticles(pos, 48);
+      spawnParticles(pos, 56);
+      spawnFloatingText(pos, 'PARFAIT +' + Math.round(base * multiplier), '#668d35', 16);
     } else if (nearPerfect) {
       base += 25;
-      spawnParticles(pos, 24, '#8eb8ff');
+      spawnParticles(pos, 28, '#8eb8ff');
+      spawnFloatingText(pos, 'PRESQUE !', '#5876bd', 14);
     } else {
-      spawnParticles(pos, 12, '#b9ed65');
+      spawnParticles(pos, 16, '#b9ed65');
+      spawnFloatingText(pos, 'TOUCHÉ', '#668d35', 13);
     }
 
     const points = Math.round(base * multiplier);
+    if (!perfect && !nearPerfect) spawnFloatingText(pos, '+' + points, '#668d35', 15);
     score += points;
     level++;
 
@@ -510,8 +542,13 @@ function tap() {
     updateLives();
 
     hitFlash = 1;
-    spawnParticles(pos, 22, '#ff5555');
+    spawnParticles(pos, 28, '#ff5555');
+    spawnFloatingText(pos, 'RATÉ !', '#d94a4a', 18);
     arena.classList.remove('hit-flash');
+    arena.classList.remove('arena-shake');
+    void arena.offsetWidth;
+    arena.classList.add('arena-shake');
+    setTimeout(() => arena.classList.remove('arena-shake'), 260);
     void arena.offsetWidth;
     arena.classList.add('hit-flash');
 
