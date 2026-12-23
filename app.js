@@ -328,7 +328,7 @@ function draw() {
   const accent = comboColor();
 
   // Target zone
-  // Trois zones lisibles : touché, presque et parfait.
+  // Trois zones lisibles : touché (vert), presque (bleu), parfait (violet).
   ctx.globalAlpha = 0.18;
   ctx.fillStyle = '#b9ed65';
   ctx.fillRect(target.x, 35, target.w, 110);
@@ -338,11 +338,11 @@ function draw() {
   ctx.fillStyle = '#8eb8ff';
   ctx.fillRect(centerX - nearHalf, 35, nearHalf - perfectHalf, 110);
   ctx.fillRect(centerX + perfectHalf, 35, nearHalf - perfectHalf, 110);
-  ctx.globalAlpha = 0.42;
-  ctx.fillStyle = '#b9ed65';
+  ctx.globalAlpha = 0.48;
+  ctx.fillStyle = '#b7a0f4';
   ctx.fillRect(centerX - perfectHalf, 35, perfectHalf * 2, 110);
   ctx.globalAlpha = 1;
-  ctx.strokeStyle = '#668d35';
+  ctx.strokeStyle = '#8a6bd6';
   ctx.lineWidth = 2;
   ctx.setLineDash([4, 4]);
   [centerX - nearHalf, centerX - perfectHalf, centerX + perfectHalf, centerX + nearHalf].forEach(x => {
