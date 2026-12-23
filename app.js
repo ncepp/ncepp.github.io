@@ -107,10 +107,10 @@ const screenFx = document.createElement('canvas');
 screenFx.className = 'screen-fx';
 screenFx.setAttribute('aria-hidden', 'true');
 document.body.appendChild(screenFx);
-const screenCtx = screenFx.getContext('2d');
+const screenCtx = screenFx.getContext('2d', { alpha: true, desynchronized: true });
 let screenParticles = [];
 function resizeScreenFx() {
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const dpr = Math.min(1.25, window.devicePixelRatio || 1);
   screenFx.width = Math.round(window.innerWidth * dpr);
   screenFx.height = Math.round(window.innerHeight * dpr);
   screenFx.style.width = window.innerWidth + 'px';
@@ -124,7 +124,7 @@ function spawnScreenParticles(count, color) {
   const w = window.innerWidth, h = window.innerHeight;
   const cx = w * (0.25 + Math.random() * 0.5);
   const cy = h * (0.22 + Math.random() * 0.56);
-  for (let i = 0; i < Math.min(count, 42); i++) {
+  for (let i = 0; i < Math.min(count, 18); i++) {
     const angle = Math.random() * Math.PI * 2;
     const speed = 1.2 + Math.random() * 5;
     screenParticles.push({
@@ -133,7 +133,7 @@ function spawnScreenParticles(count, color) {
       color: Math.random() > 0.35 ? color : ['#ff8c83','#9a7cff','#35c9bd','#ffcf70'][i % 4]
     });
   }
-  if (screenParticles.length > 150) screenParticles.splice(0, screenParticles.length - 150);
+  if (screenParticles.length > 70) screenParticles.splice(0, screenParticles.length - 70);
 }
 
 function drawScreenFx(dt = 16) {
@@ -148,14 +148,12 @@ function drawScreenFx(dt = 16) {
     if (p.life <= 0) { screenParticles.splice(i, 1); continue; }
     screenCtx.globalAlpha = p.life;
     screenCtx.fillStyle = p.color;
-    screenCtx.shadowColor = p.color;
-    screenCtx.shadowBlur = 12;
     screenCtx.beginPath();
     screenCtx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
     screenCtx.fill();
   }
   screenCtx.globalAlpha = 1;
-  screenCtx.shadowBlur = 0;
+
 }
 
 let stats = { games: 0, total: 0, perfects: 0 };
@@ -236,7 +234,7 @@ function comboMilestone() {
   showToast('COMBO ×' + combo + ' ! Continue la série !');
   beep(680 + tier * 90, 0.18, 'triangle', 0.06);
   vibrate([30, 40, 30]);
-  spawnParticles(pos, 64, comboColor());
+  spawnParticles(pos, 32, comboColor());
   spawnFloatingText(pos, 'COMBO ×' + combo + ' !', comboColor(), 20);
 }
 
@@ -279,7 +277,7 @@ function spawnParticles(x, count = 28, color = comboColor()) {
       shape: Math.random() > 0.55 ? 'square' : 'spark'
     });
   }
-  if (particles.length > 180) particles.splice(0, particles.length - 180);
+  if (particles.length > 90) particles.splice(0, particles.length - 90);
   spawnScreenParticles(Math.max(12, Math.round(count * 0.55)), color);
 }
 
@@ -384,32 +382,19 @@ function draw() {
     ctx.globalAlpha = alpha;
     ctx.strokeStyle = p.color;
     ctx.fillStyle = p.color;
-    ctx.shadowColor = p.color;
-    ctx.shadowBlur = 7 + radius * 2;
+
     ctx.lineWidth = Math.max(1, radius * 0.65);
     ctx.beginPath();
     ctx.moveTo(p.x, p.y);
     ctx.lineTo(p.x - p.vx * 2.5, p.y - p.vy * 2.5);
     ctx.stroke();
-    ctx.save();
-    ctx.translate(p.x, p.y);
-    ctx.rotate(p.rotation);
     if (p.shape === 'square') {
-      ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
+      ctx.fillRect(p.x - radius, p.y - radius, radius * 2, radius * 2);
     } else {
       ctx.beginPath();
-      ctx.moveTo(0, -radius * 1.8);
-      ctx.lineTo(radius * 0.55, -radius * 0.35);
-      ctx.lineTo(radius * 1.8, 0);
-      ctx.lineTo(radius * 0.55, radius * 0.35);
-      ctx.lineTo(0, radius * 1.8);
-      ctx.lineTo(-radius * 0.55, radius * 0.35);
-      ctx.lineTo(-radius * 1.8, 0);
-      ctx.lineTo(-radius * 0.55, -radius * 0.35);
-      ctx.closePath();
+      ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
       ctx.fill();
     }
-    ctx.restore();
   }
   ctx.restore();
   ctx.globalAlpha = 1;
@@ -421,8 +406,7 @@ function draw() {
     ctx.fillStyle = t.color;
     ctx.font = '900 ' + t.size + 'px Manrope, system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.shadowColor = t.color;
-    ctx.shadowBlur = 10;
+
     ctx.fillText(t.text, t.x, t.y);
     ctx.restore();
   }
@@ -613,14 +597,14 @@ function tap() {
     if (perfect) {
       base += 60;
       perfects++;
-      spawnParticles(pos, 56);
+      spawnParticles(pos, 28);
       spawnFloatingText(pos, 'PARFAIT +' + Math.round(base * multiplier), '#668d35', 16);
     } else if (nearPerfect) {
       base += 25;
-      spawnParticles(pos, 28, '#8eb8ff');
+      spawnParticles(pos, 16, '#8eb8ff');
       spawnFloatingText(pos, 'PRESQUE !', '#5876bd', 14);
     } else {
-      spawnParticles(pos, 16, '#b9ed65');
+      spawnParticles(pos, 10, '#b9ed65');
       spawnFloatingText(pos, 'TOUCHÉ', '#668d35', 13);
     }
 
@@ -663,7 +647,7 @@ function tap() {
     updateLives();
 
     hitFlash = 1;
-    spawnParticles(pos, 28, '#ff5555');
+    spawnParticles(pos, 14, '#ff5555');
     spawnFloatingText(pos, 'RATÉ !', '#d94a4a', 18);
     arena.classList.remove('hit-flash');
     arena.classList.remove('arena-shake');
