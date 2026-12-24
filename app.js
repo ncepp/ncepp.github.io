@@ -544,21 +544,23 @@ function finish() {
   $('result-detail').textContent = score + ' points · niveau ' + level + ' · ' + perfects + ' précision(s) parfaite(s).';
 
   const earned = [];
-  if (score >= 100) earned.push('centenaire');
-  if (score >= 500) earned.push('machine');
-  if (score >= 1500) earned.push('legende');
-  if (bestCombo >= 5) earned.push('serie5');
-  if (bestCombo >= 10) earned.push('serie10');
-  if (perfects >= 3) earned.push('lynx');
-  if (perfects >= 8) earned.push('laser');
+  if (score >= 500) earned.push('centenaire');
+  if (score >= 2500) earned.push('machine');
+  if (score >= 7500) earned.push('legende');
+  if (bestCombo >= 8) earned.push('serie5');
+  if (bestCombo >= 15) earned.push('serie10');
+  if (perfects >= 10) earned.push('lynx');
+  if (perfects >= 25) earned.push('laser');
+  if (score >= 1500 && perfects >= 8) earned.push('precision');
+  if (bestCombo >= 20) earned.push('combo20');
+  if (score >= 3000 && perfects >= 20) earned.push('maitre');
+  if (score >= 10000 && bestCombo >= 25) earned.push('mythique');
+  if (stats.games + 1 >= 50) earned.push('habitue');
+  if (stats.total + score >= 50000) earned.push('collectionneur');
   earned.forEach(id => { stats.badges[id] = (Number(stats.badges[id]) || 0) + 1; });
   renderTrophies();
 
-  const badgeNames = {
-    centenaire:'🔥 Premier centenaire', machine:'⚡ Machine de guerre',
-    legende:'👑 Légende', serie5:'🎯 Série de 5',
-    serie10:'🔥 Série de 10', lynx:'💎 Œil de lynx', laser:'👁️ Vision laser'
-  };
+  const badgeNames = Object.fromEntries(trophyDefinitions.map(b => [b.id, b.icon + ' ' + b.name]));
   $('achievement').textContent = earned.length
     ? 'BADGES : ' + earned.map(id => badgeNames[id]).join(' · ')
     : 'Continue : tes premiers badges sont à portée !';
@@ -801,15 +803,7 @@ document.querySelectorAll('.mode-option').forEach(b =>
   b.addEventListener('click', () => chooseMode(b.dataset.mode))
 );
 
-const trophyDefinitions = [
-  {id:'centenaire',icon:'🔥',name:'Premier centenaire',desc:'Atteins 100 points en une partie.'},
-  {id:'machine',icon:'⚡',name:'Machine de guerre',desc:'Atteins 500 points en une partie.'},
-  {id:'legende',icon:'👑',name:'Légende',desc:'Atteins 1 500 points en une partie.'},
-  {id:'serie5',icon:'🎯',name:'Série de 5',desc:'Réalise un combo de 5.'},
-  {id:'serie10',icon:'🔥',name:'Série de 10',desc:'Réalise un combo de 10.'},
-  {id:'lynx',icon:'💎',name:'Œil de lynx',desc:'Fais 3 précisions parfaites en une partie.'},
-  {id:'laser',icon:'👁️',name:'Vision laser',desc:'Fais 8 précisions parfaites en une partie.'}
-];
+const trophyDefinitions = [{"id":"centenaire","icon":"🔥","name":"Échauffement","desc":"500 points en une partie.","rarity":"Commun"},{"id":"serie5","icon":"🎯","name":"En rythme","desc":"Combo de 8.","rarity":"Commun"},{"id":"lynx","icon":"💎","name":"Œil de lynx","desc":"10 parfaits en une partie.","rarity":"Peu commun"},{"id":"machine","icon":"⚡","name":"Machine de guerre","desc":"2 500 points en une partie.","rarity":"Rare"},{"id":"habitue","icon":"🎮","name":"Habitué","desc":"Termine 50 parties.","rarity":"Peu commun"},{"id":"precision","icon":"🔮","name":"Précision","desc":"1 500 points et 8 parfaits.","rarity":"Rare"},{"id":"serie10","icon":"🔥","name":"Sans faute","desc":"Combo de 15.","rarity":"Épique"},{"id":"laser","icon":"👁️","name":"Vision laser","desc":"25 parfaits en une partie.","rarity":"Épique"},{"id":"collectionneur","icon":"🏅","name":"Collectionneur","desc":"50 000 points cumulés.","rarity":"Épique"},{"id":"combo20","icon":"☄️","name":"Déchaîné","desc":"Combo de 20.","rarity":"Légendaire"},{"id":"maitre","icon":"💠","name":"Maître du timing","desc":"3 000 points et 20 parfaits.","rarity":"Légendaire"},{"id":"legende","icon":"👑","name":"Légende","desc":"7 500 points en une partie.","rarity":"Légendaire"},{"id":"mythique","icon":"🌌","name":"Mythique","desc":"10 000 points et combo de 25.","rarity":"Mythique"}];
 function renderTrophies() {
   const list = $('trophy-list');
   if (!list) return;
@@ -828,7 +822,8 @@ function renderTrophies() {
     const name = document.createElement('strong');
     name.textContent = badge.name;
     const desc = document.createElement('small');
-    desc.textContent = badge.desc;
+    desc.textContent = badge.rarity + ' · ' + badge.desc;
+    item.dataset.rarity = badge.rarity;
     details.append(name, desc);
     const number = document.createElement('span');
     number.className = 'trophy-count';
