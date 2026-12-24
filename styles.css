@@ -359,3 +359,97 @@ body[data-theme="dark"] .trophy-item.unlocked{background:#26351f;border-color:#7
 .trophy-item[data-rarity="Épique"] .trophy-count { color: #a76bff; }
 .trophy-item[data-rarity="Légendaire"] .trophy-count { color: #d99a25; }
 .trophy-item[data-rarity="Mythique"] .trophy-count { color: #f05b9e; }
+
+
+/* ── Arcade addition: same Pixel Rush palette, separate game experiences ── */
+.arcade-divider{display:flex;align-items:center;gap:12px;margin:27px 0 12px;color:var(--muted);font:800 9px "DM Mono",monospace;letter-spacing:1.3px}
+.arcade-divider i{height:1px;flex:1;background:var(--line)}
+.arcade-grid{display:grid;gap:9px}
+.arcade-card{width:100%;display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);text-align:left;cursor:pointer;transition:transform .16s,border-color .16s,box-shadow .16s}
+.arcade-card:hover{transform:translateY(-2px);border-color:#b7a0f4;box-shadow:0 5px 0 color-mix(in srgb,var(--purple) 35%,transparent)}
+.arcade-card:active{transform:translateY(1px)}
+.arcade-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:color-mix(in srgb,var(--purple) 18%,var(--panel));font-size:21px}
+.arcade-copy{display:grid;gap:3px;flex:1;min-width:0}
+.arcade-copy strong{font:900 11px Manrope,sans-serif;letter-spacing:.7px}
+.arcade-copy small{color:var(--muted);font-size:10px;line-height:1.35}
+.arcade-tag{flex:none;color:#718fd6;font:800 8px "DM Mono",monospace;letter-spacing:.2px}
+body[data-theme="dark"] .arcade-card{background:var(--panel);border-color:var(--line);color:var(--text)}
+body[data-theme="dark"] .arcade-icon{background:#2b2944}
+
+.mini-screen{width:min(620px,calc(100% - 32px));margin:0 auto;padding:32px 0 38px;position:relative;z-index:2}
+.mini-screen[hidden]{display:none!important}
+body.mini-active .home-screen{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-18px)}
+body.mini-active .game-screen{opacity:0;visibility:hidden;pointer-events:none}
+.mini-header{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:20px}
+.mini-header h1{font-size:clamp(34px,8vw,52px);margin:10px 0 8px;letter-spacing:-2.5px}
+.mini-header .lead{margin:0;max-width:430px;font-size:12px}
+.mini-back{flex:none;margin-top:3px}
+.mini-card{padding:18px;border:2px solid var(--line);border-radius:24px;background:var(--panel);box-shadow:0 7px 0 color-mix(in srgb,var(--line) 75%,transparent),0 22px 48px #6f5c3a12}
+.mini-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:17px}
+.mini-mode{min-width:0;min-height:62px;padding:9px 7px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);text-align:left;cursor:pointer}
+.mini-mode strong,.mini-mode small{display:block}
+.mini-mode strong{font:900 9px Manrope,sans-serif;letter-spacing:.45px}
+.mini-mode small{margin-top:4px;color:var(--muted);font-size:8px;line-height:1.3}
+.mini-mode.selected{border-color:#9acb4f;background:color-mix(in srgb,var(--lime) 18%,var(--panel));box-shadow:0 3px 0 color-mix(in srgb,var(--lime) 60%,transparent)}
+.mini-hud{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;margin-bottom:13px}
+.mini-hud>div{display:flex;flex-direction:column;gap:3px}
+.mini-hud span{font:800 8px "DM Mono",monospace;letter-spacing:.8px;color:var(--muted)}
+.mini-hud strong{font:900 21px Manrope,sans-serif;font-variant-numeric:tabular-nums;color:var(--text)}
+.mini-hud-center{text-align:center;align-items:center}
+.mini-hud-center strong{font-size:14px;color:#718fd6;white-space:nowrap}
+.mini-hud-right{text-align:right;align-items:flex-end}
+.mini-stage{display:grid;place-items:center;min-height:220px;padding:12px;border:1px solid var(--line);border-radius:18px;background:var(--bg);overflow:hidden}
+.dodge-view{width:100%;display:grid;justify-items:center;gap:10px}
+.dodge-view[hidden],.echo-view[hidden]{display:none!important}
+#dodge-canvas{display:block;width:min(100%,360px);height:auto;max-height:53svh;aspect-ratio:6/7;border:1px solid var(--line);border-radius:14px;background:#fff9ef;touch-action:none}
+.dodge-controls{width:min(100%,360px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+.dodge-controls button{height:43px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);font:900 22px Manrope,sans-serif;box-shadow:0 3px 0 var(--line);touch-action:manipulation}
+.dodge-controls button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.dodge-controls span{font:800 8px "DM Mono",monospace;letter-spacing:.8px;color:var(--muted)}
+.echo-view{width:100%;display:grid;justify-items:center;gap:12px}
+.echo-grid{width:min(100%,340px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.echo-pad{aspect-ratio:1;border:2px solid #ffffff80;border-radius:17px;background:#ddd;color:#252b45;opacity:.88;cursor:pointer;transition:transform .13s,filter .13s,box-shadow .13s;box-shadow:0 4px 0 #00000012;touch-action:manipulation}
+.echo-pad:nth-child(1){background:#b9ed65}.echo-pad:nth-child(2){background:#8eb8ff}.echo-pad:nth-child(3){background:#b7a0f4}
+.echo-pad:nth-child(4){background:#ff8c83}.echo-pad:nth-child(5){background:#ffd06e}.echo-pad:nth-child(6){background:#69d9c8}
+.echo-pad:nth-child(7){background:#f39bc7}.echo-pad:nth-child(8){background:#a8a0ff}.echo-pad:nth-child(9){background:#8bd2ef}
+.echo-pad:disabled{cursor:default}
+.echo-pad.active{opacity:1;filter:brightness(1.22) saturate(1.2);transform:scale(.94);box-shadow:0 0 0 4px #ffffffc9,0 0 24px currentColor}
+.echo-pad:focus-visible,.dodge-controls button:focus-visible,.mini-mode:focus-visible,.arcade-card:focus-visible,.mini-start:focus-visible{outline:3px solid #718fd6;outline-offset:3px}
+.echo-note{margin:0;color:var(--muted);font-size:9px;text-align:center}
+.mini-status{min-height:36px;margin:13px 0 10px;color:var(--muted);font-size:11px;font-weight:800;text-align:center;line-height:1.5}
+.mini-start{width:100%;padding:15px 18px;border:0;border-radius:13px;background:var(--lime);color:#28331c;box-shadow:0 4px 0 #86b744;font:900 12px Manrope,sans-serif;letter-spacing:1px;cursor:pointer}
+.mini-start:active{transform:translateY(2px);box-shadow:0 2px 0 #86b744}
+.mini-start[hidden]{display:none!important}
+.mini-footnote{margin:12px 0 0;text-align:center;color:var(--muted);font:8px "DM Mono",monospace;letter-spacing:.3px}
+body[data-theme="dark"] .mini-card{background:var(--panel);border-color:var(--line)}
+body[data-theme="dark"] .mini-mode{background:#141a29;border-color:var(--line);color:var(--text)}
+body[data-theme="dark"] .mini-mode.selected{background:#26351f;border-color:#789d43}
+body[data-theme="dark"] .mini-stage{background:#141a29;border-color:var(--line)}
+body[data-theme="dark"] #dodge-canvas{background:#171d2b;border-color:#384157}
+body[data-theme="dark"] .dodge-controls button{background:var(--panel);border-color:var(--line);color:var(--text);box-shadow:0 3px 0 #0b0f19}
+@media(max-width:520px){
+  .mini-screen{padding:22px 0 30px}
+  .mini-header{gap:8px}
+  .mini-header h1{font-size:34px;letter-spacing:-1.8px}
+  .mini-header .lead{font-size:11px;max-width:270px}
+  .mini-back{padding:8px 9px;font-size:8px}
+  .mini-card{padding:13px}
+  .mini-modes{gap:5px}
+  .mini-mode{padding:8px 5px;min-height:60px}
+  .mini-mode strong{font-size:8px}
+  .mini-mode small{font-size:7px}
+  .mini-stage{padding:9px;min-height:190px}
+  #dodge-canvas{width:min(100%,320px);max-height:48svh}
+  .echo-grid{width:min(100%,300px);gap:8px}
+  .echo-pad{border-radius:13px}
+}
+@media(max-width:360px){
+  .arcade-tag{font-size:7px}
+  .arcade-card{gap:8px;padding:10px}
+  .arcade-icon{flex-basis:36px;width:36px;height:36px}
+  .mini-hud strong{font-size:18px}
+  .mini-hud-center strong{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .arcade-card,.mini-mode,.echo-pad{transition:none!important}
+}
