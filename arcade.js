@@ -205,6 +205,9 @@ function openGame(nextGame){
   document.body.classList.remove('game-active');
   document.body.classList.add('mini-active');
   miniScreen.hidden = false;
+  $('home').setAttribute('aria-hidden','true');
+  $('main-game-screen').setAttribute('aria-hidden','true');
+  miniScreen.setAttribute('aria-hidden','false');
   updateGameChrome();
   window.scrollTo({top:0,behavior:'auto'});
 }
@@ -212,6 +215,9 @@ function openGame(nextGame){
 function leaveMiniGames(){
   stopSession();
   miniScreen.hidden = true;
+  miniScreen.setAttribute('aria-hidden','true');
+  $('home').setAttribute('aria-hidden','false');
+  $('main-game-screen').setAttribute('aria-hidden','true');
   document.body.classList.remove('mini-active');
   window.scrollTo({top:0,behavior:'smooth'});
 }
