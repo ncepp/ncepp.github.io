@@ -608,3 +608,8 @@ body[data-theme="dark"] .echo-pad.correct::after,body[data-theme="dark"] .echo-p
 @media(prefers-reduced-motion:reduce){.mini-screen:not([hidden]){animation:none!important}}
 
 .home-mode-select.view-leave-right{transform:translateX(22px)}
+
+/* Respecter hidden même lorsque les vues utilisent flex. */
+.home-game-select[hidden],.home-mode-select[hidden]{display:none!important}
+.home-game-select.view-leave-left,.home-mode-select.view-leave-right{pointer-events:none}
+.mode-briefing.is-confirmed{display:none!important}
