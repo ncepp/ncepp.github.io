@@ -809,6 +809,8 @@ function roundRect(ctx, x, y, w, h, r, fill = false) {
 // Event listeners
 backHomeBtn.addEventListener('click', () => {
   reset();
+  $('home').setAttribute('aria-hidden', 'false');
+  $('main-game-screen').setAttribute('aria-hidden', 'true');
   document.body.classList.remove('game-active');
   document.body.removeAttribute('data-combo-tier');
   document.documentElement.style.removeProperty('--combo-color');
@@ -817,6 +819,8 @@ backHomeBtn.addEventListener('click', () => {
 
 $('home-play').addEventListener('click', () => {
   startMusic();
+  $('home').setAttribute('aria-hidden', 'true');
+  $('main-game-screen').setAttribute('aria-hidden', 'false');
   document.body.classList.add('game-active');
   window.scrollTo(0, 0);
 });
@@ -920,6 +924,7 @@ document.addEventListener('keydown', event => {
 function setTheme(next) {
   theme = next;
   applyTheme();
+  window.dispatchEvent(new Event('pixelrush-theme-change'));
   persist();
 }
 themeLight.addEventListener('click', () => setTheme('light'));
