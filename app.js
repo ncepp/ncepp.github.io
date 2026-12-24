@@ -116,10 +116,15 @@ function resizeScreenFx() {
   screenFx.height = Math.round(window.innerHeight * dpr);
   screenFx.style.width = window.innerWidth + 'px';
   screenFx.style.height = window.innerHeight + 'px';
-  screenCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (screenCtx) screenCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 resizeScreenFx();
 window.addEventListener('resize', resizeScreenFx);
+
+function clearScreenFx() {
+  screenParticles = [];
+  if (screenCtx) screenCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+}
 
 function spawnScreenParticles(count, color) {
   const w = window.innerWidth, h = window.innerHeight;
@@ -473,6 +478,7 @@ function reset() {
   clearComboVisual();
   particles = [];
   floatingTexts = [];
+  clearScreenFx();
   hitFlash = 0;
   state = 'ready';
   score = 0;
@@ -502,6 +508,7 @@ function start() {
   if (state === 'running') return;
   clearComboVisual();
   particles = [];
+  clearScreenFx();
   hitFlash = 0;
   score = 0;
   level = 1;
@@ -557,6 +564,7 @@ function loop(now) {
 
 function finish() {
   state = 'over';
+  clearScreenFx();
   cancelAnimationFrame(raf);
   hint.textContent = 'PARTIE TERMINÉE';
 
