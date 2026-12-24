@@ -51,6 +51,7 @@ let timeoutIds = new Set();
 let echoInterval = 0;
 let audioContext = null;
 let pointerStart = null;
+let lastLauncher = null;
 
 function loadStore(){
   try{
@@ -199,6 +200,7 @@ function updateGameChrome(){
 
 function openGame(nextGame){
   if(!GAMES[nextGame]) return;
+  lastLauncher = document.activeElement;
   stopSession();
   gameId = nextGame;
   modeId = 'classic';
@@ -210,6 +212,7 @@ function openGame(nextGame){
   miniScreen.setAttribute('aria-hidden','false');
   updateGameChrome();
   window.scrollTo({top:0,behavior:'auto'});
+  $('mini-back').focus();
 }
 
 function leaveMiniGames(){
@@ -220,6 +223,7 @@ function leaveMiniGames(){
   $('main-game-screen').setAttribute('aria-hidden','true');
   document.body.classList.remove('mini-active');
   window.scrollTo({top:0,behavior:'smooth'});
+  if(lastLauncher && lastLauncher.isConnected) lastLauncher.focus();
 }
 
 function selectMode(nextMode){
@@ -604,8 +608,10 @@ dodgeCanvas.addEventListener('pointerup',event=>{
 dodgeCanvas.addEventListener('pointercancel',()=>{pointerStart=null;});
 document.addEventListener('keydown',event=>{
   if(!document.body.classList.contains('mini-active')) return;
-  if(event.key==='Escape'){leaveMiniGames();return;}
   if(gameId!=='dodge') return;
+  const settings = $('settings-backdrop');
+  const trophies = $('trophies-backdrop');
+  if((settings && !settings.hidden) || (trophies && !trophies.hidden)) return;
   if(event.key==='ArrowLeft' || event.key.toLowerCase()==='a'){
     event.preventDefault();moveDodge(-1);
   }else if(event.key==='ArrowRight' || event.key.toLowerCase()==='d'){
