@@ -625,8 +625,15 @@ function finishMiniGame(title,detail){
     if(rounds>=15) earned.push('echo_master');
     if(modeId==='reverse' && rounds>=20 && state.totalMistakes===0) earned.push('echo_mythic');
   }
-  if(earned.length && typeof window.PixelRushAwardTrophies==='function') window.PixelRushAwardTrophies(earned);
-  $('mini-status').textContent=title+' — '+detail+(record?' Nouveau record !':'');
+  const awarded=earned.length && typeof window.PixelRushAwardTrophies==='function' ? window.PixelRushAwardTrophies(earned) : [];
+  const arcadeNames={
+    dodge_first:'Premier slalom',dodge_collector:'Ramasseur d’éclats',dodge_survivor:'Zone de turbulence',
+    dodge_untouched:'Sans égratignure',dodge_ace:'As du circuit',dodge_mythic:'Fantôme néon',
+    echo_first:'Écho d’ouverture',echo_streak:'Mémoire active',echo_flawless:'Sans hésitation',
+    echo_mirror:'Miroir brisé',echo_master:'Mémoire d’acier',echo_mythic:'Écho absolu'
+  };
+  const trophyNotice=awarded.length?' · 🏆 '+awarded.map(id=>arcadeNames[id]).join(', '):'';
+  $('mini-status').textContent=title+' — '+detail+(record?' Nouveau record !':'')+trophyNotice;
   if(gameId==='dodge') drawDodge();
   echoPads.forEach(pad=>{pad.disabled=true;pad.classList.remove('active','correct','wrong');});
   setStartButton('REJOUER',false);
