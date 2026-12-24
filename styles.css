@@ -624,3 +624,21 @@ body[data-theme="dark"] .echo-pad.correct::after,body[data-theme="dark"] .echo-p
 #home-game-select[hidden],#home-mode-select[hidden]{display:none!important}
 #home-game-select.view-leave-left{opacity:0;transform:translateX(-22px);pointer-events:none}
 #home-game-select.view-enter-left{animation:homeViewIn .34s cubic-bezier(.2,.8,.2,1) both}
+
+/* Home menu transitions are sequential: outgoing view hides before incoming appears. */
+#home-game-select,#home-mode-select{position:relative;inset:auto;width:min(440px,100%);height:auto;max-height:100%;margin:0;grid-area:auto;overflow:visible}
+#home-game-select[hidden],#home-mode-select[hidden]{display:none!important}
+#home-game-select.view-leave-left,#home-mode-select.view-leave-left,
+#home-game-select.view-leave-right,#home-mode-select.view-leave-right{opacity:0;pointer-events:none;transition:opacity .24s ease,transform .24s ease}
+#home-game-select.view-enter-left,#home-mode-select.view-enter-left,
+#home-game-select.view-enter-right,#home-mode-select.view-enter-right{animation:homeSequentialIn .36s cubic-bezier(.2,.8,.2,1) both}
+@keyframes homeSequentialIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+.trophy-rarity-heading{position:sticky;top:0;z-index:1;margin:12px 0 5px;padding:8px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font:900 10px "DM Mono",monospace;letter-spacing:1px;text-transform:uppercase}
+.trophy-rarity-heading:first-child{margin-top:0}
+.trophy-rarity-heading[data-rarity="Commun"]{color:#9aa3b2}
+.trophy-rarity-heading[data-rarity="Peu commun"]{color:#70b98c}
+.trophy-rarity-heading[data-rarity="Rare"]{color:#6ca9ee}
+.trophy-rarity-heading[data-rarity="Épique"]{color:#ad88e8}
+.trophy-rarity-heading[data-rarity="Légendaire"]{color:#e6ad55}
+.trophy-rarity-heading[data-rarity="Mythique"]{color:#e77dbb}
+@media(prefers-reduced-motion:reduce){#home-game-select.view-enter-left,#home-mode-select.view-enter-left,#home-game-select.view-enter-right,#home-mode-select.view-enter-right{animation:none!important}}
