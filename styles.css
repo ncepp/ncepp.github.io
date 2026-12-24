@@ -378,8 +378,7 @@ body[data-theme="dark"] .arcade-icon{background:#2b2944}
 
 .mini-screen{width:min(620px,calc(100% - 32px));margin:0 auto;padding:32px 0 38px;position:relative;z-index:2}
 .mini-screen[hidden]{display:none!important}
-body.mini-active .home-screen{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-18px)}
-body.mini-active .game-screen{opacity:0;visibility:hidden;pointer-events:none}
+body.mini-active .home-screen,body.mini-active .game-screen{display:none!important}
 .mini-header{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:20px}
 .mini-header h1{font-size:clamp(34px,8vw,52px);margin:10px 0 8px;letter-spacing:-2.5px}
 .mini-header .lead{margin:0;max-width:430px;font-size:12px}
