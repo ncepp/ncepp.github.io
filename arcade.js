@@ -491,6 +491,7 @@ function handleEchoInput(cell){
   if(cell!==expectedOrder[state.inputIndex]){
     playTone(150,.14);
     vibrate([20,25,20]);
+    echoPads.forEach(pad=>pad.disabled=true);
     state.lives--;
     if(state.config.seconds){
       state.deadline-=state.config.penalty*1000;
@@ -511,6 +512,7 @@ function handleEchoInput(cell){
     state.score+=state.sequence.length*10+state.round*5;
     state.round++;
     state.sequence.push(Math.floor(Math.random()*9));
+    echoPads.forEach(pad=>pad.disabled=true);
     if(state.config.seconds){
       state.deadline+=state.config.bonus*1000;
       state.remainingMs=state.deadline-Date.now();
