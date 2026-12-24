@@ -2,7 +2,7 @@
 'use strict';
 
 const $ = id => document.getElementById(id);
-const required = ['mini-screen','mini-title','mini-desc','mini-modes','mini-score','mini-middle-label','mini-middle','mini-best','mini-status','mini-start','mini-back','dodge-view','dodge-canvas','echo-view','echo-grid'];
+const required = ['mini-screen','mini-title','mini-desc','mini-score','mini-middle-label','mini-middle','mini-best','mini-status','mini-start','mini-back','dodge-view','dodge-canvas','echo-view','echo-grid','home-game-select','home-mode-select','home-mode-list','home-mode-title','mode-back','mini-understood','mini-mode-name','mini-mode-description'];
 if (required.some(id => !$(id))) return;
 
 const STORE_KEY = 'pixelrush-arcade-v1';
@@ -21,9 +21,9 @@ const GAMES = {
     eyebrow:'ARCADE · AGILITÉ',
     description:'Change de voie, évite les blocs et récupère les éclats. Chaque seconde rend le circuit plus dangereux.',
     modes:{
-      classic:{label:'CLASSIQUE',desc:'3 vies · difficulté progressive',lives:3,speed:1,spawn:980,multi:.18,scoreRate:1.5},
-      rush:{label:'RUSH',desc:'1 vie · vagues rapides',lives:1,speed:1.42,spawn:700,multi:.48,scoreRate:2.1},
-      endurance:{label:'ENDURANCE',desc:'5 vies · départ plus calme',lives:5,speed:.82,spawn:1120,multi:.12,scoreRate:1.25}
+      classic:{label:'CLASSIQUE',desc:'3 vies · difficulté progressive',brief:'Évite les obstacles rouges et récupère les éclats dorés. Tu as trois vies.',lives:3,speed:1,spawn:980,multi:.18,scoreRate:1.5},
+      rush:{label:'RUSH',desc:'1 vie · vagues rapides',brief:'Une seule vie, des vagues rapprochées et une vitesse élevée. Chaque éclat compte.',lives:1,speed:1.42,spawn:700,multi:.48,scoreRate:2.1},
+      endurance:{label:'ENDURANCE',desc:'5 vies · départ plus calme',brief:'Commence doucement avec cinq vies. La vitesse augmente au fil du parcours.',lives:5,speed:.82,spawn:1120,multi:.12,scoreRate:1.25}
     }
   },
   echo:{
@@ -31,15 +31,16 @@ const GAMES = {
     eyebrow:'ARCADE · MÉMOIRE',
     description:'Observe les cases qui s’illuminent, puis reproduis la séquence sans te tromper.',
     modes:{
-      classic:{label:'CLASSIQUE',desc:'3 erreurs autorisées · séquence qui grandit',lives:3,length:3,reverse:false,seconds:0,penalty:0,bonus:0},
-      sprint:{label:'SPRINT',desc:'45 secondes · chaque manche gagnée donne du temps',lives:99,length:3,reverse:false,seconds:45,penalty:5,bonus:4},
-      reverse:{label:'MIROIR',desc:'1 erreur · reproduis chaque séquence à l’envers',lives:1,length:4,reverse:true,seconds:0,penalty:0,bonus:0}
+      classic:{label:'CLASSIQUE',desc:'3 erreurs autorisées · séquence qui grandit',brief:'Observe les cases qui s’allument puis reproduis exactement le même ordre. Trois erreurs sont autorisées.',lives:3,length:3,reverse:false,seconds:0,penalty:0,bonus:0},
+      sprint:{label:'SPRINT',desc:'45 secondes · chaque manche gagnée donne du temps',brief:'Enchaîne les séquences pendant 45 secondes. Une erreur retire 5 secondes ; une manche réussie en ajoute 4.',lives:99,length:3,reverse:false,seconds:45,penalty:5,bonus:4},
+      reverse:{label:'MIROIR',desc:'1 erreur · reproduis chaque séquence à l’envers',brief:'Observe la séquence dans son ordre normal, puis reproduis-la en commençant par la dernière case. Une seule erreur est autorisée.',lives:1,length:4,reverse:true,seconds:0,penalty:0,bonus:0}
     }
   }
 };
 
 let store = loadStore();
 let gameId = 'dodge';
+let selectedGameId = 'pixel';
 let modeId = 'classic';
 let state = null;
 let phase = 'idle';
@@ -163,24 +164,96 @@ function updateHud(score,middleLabel,middle){
   $('mini-best').textContent = String(bestScore());
 }
 
-function renderModes(){
-  const config = GAMES[gameId];
-  const list = $('mini-modes');
+const PIXEL_GAME = {
+  title:'PIXEL RUSH',
+  description:'Un jeu de timing où chaque milliseconde compte.',
+  modes:{
+    classic:{label:'CLASSIQUE',desc:'3 vies · rythme équilibré',brief:'Arrête le curseur dans la zone colorée. Trois vies pour trouver le bon timing.'},
+    rush:{label:'RUSH',desc:'1 vie · vitesse extrême',brief:'Le curseur accélère fortement et la zone est plus étroite. Une seule erreur peut tout arrêter.'},
+    endless:{label:'ENDURANCE',desc:'5 vies · progression longue',brief:'La partie commence plus doucement, avec cinq vies. Tiens le plus longtemps possible.'}
+  }
+};
+const gameCatalog = {pixel:PIXEL_GAME,dodge:GAMES.dodge,echo:GAMES.echo};
+
+function renderHomeModes(nextGame){
+  selectedGameId=nextGame;
+  const config=gameCatalog[nextGame];
+  if(!config)return;
+  $('home-mode-title').textContent=config.title;
+  $('home-mode-desc').textContent=config.description||config.eyebrow;
+  const list=$('home-mode-list');
   list.replaceChildren();
-  Object.keys(config.modes).forEach(id=>{
-    const mode = config.modes[id];
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'mini-mode'+(id===modeId?' selected':'');
-    button.setAttribute('aria-pressed',String(id===modeId));
-    const strong = document.createElement('strong');
-    strong.textContent = mode.label;
-    const small = document.createElement('small');
-    small.textContent = mode.desc;
-    button.append(strong,small);
-    button.addEventListener('click',()=>selectMode(id));
+  Object.entries(config.modes).forEach(([id,mode])=>{
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='home-mode-option';
+    const copy=document.createElement('span');
+    copy.className='home-mode-copy';
+    const strong=document.createElement('strong');
+    strong.textContent=mode.label;
+    const small=document.createElement('small');
+    small.textContent=mode.desc;
+    copy.append(strong,small);
+    const arrow=document.createElement('span');
+    arrow.className='home-mode-arrow';
+    arrow.textContent='↗';
+    button.append(copy,arrow);
+    button.addEventListener('click',()=>openSelectedGame(nextGame,id));
     list.appendChild(button);
   });
+  const first=$('home-game-select'),second=$('home-mode-select');
+  first.classList.add('view-leave-left');
+  second.hidden=false;
+  second.classList.remove('view-enter-right');
+  void second.offsetWidth;
+  second.classList.add('view-enter-right');
+  window.setTimeout(()=>{first.hidden=true;first.classList.remove('view-leave-left');},340);
+}
+
+function showHomeGames(){
+  const first=$('home-game-select'),second=$('home-mode-select');
+  second.classList.add('view-leave-right');
+  first.hidden=false;
+  first.classList.remove('view-enter-left');
+  void first.offsetWidth;
+  first.classList.add('view-enter-left');
+  window.setTimeout(()=>{second.hidden=true;second.classList.remove('view-leave-right');},340);
+  $('home').setAttribute('aria-hidden','false');
+  $('main-game-screen').setAttribute('aria-hidden','true');
+  miniScreen.hidden=true;
+  miniScreen.setAttribute('aria-hidden','true');
+  document.body.classList.remove('game-active','mini-active');
+  window.scrollTo({top:0,behavior:'auto'});
+}
+
+function openSelectedGame(nextGame,nextMode){
+  if(!gameCatalog[nextGame]||!gameCatalog[nextGame].modes[nextMode])return;
+  stopSession();
+  modeId=nextMode;
+  $('home').setAttribute('aria-hidden','true');
+  $('main-game-screen').setAttribute('aria-hidden','true');
+  if(nextGame==='pixel'){
+    document.body.classList.remove('mini-active');
+    miniScreen.hidden=true;
+    document.body.classList.add('game-active');
+    $('main-game-screen').setAttribute('aria-hidden','false');
+    window.dispatchEvent(new CustomEvent('pixelrush-mode-selected',{detail:{mode:nextMode}}));
+  }else{
+    gameId=nextGame;
+    document.body.classList.remove('game-active');
+    document.body.classList.add('mini-active');
+    miniScreen.hidden=false;
+    miniScreen.setAttribute('aria-hidden','false');
+    updateGameChrome();
+    $('mini-back').focus();
+  }
+  window.scrollTo({top:0,behavior:'auto'});
+}
+
+function chooseGame(nextGame){
+  if(!gameCatalog[nextGame])return;
+  stopSession();
+  renderHomeModes(nextGame);
 }
 
 function updateGameChrome(){
@@ -190,7 +263,12 @@ function updateGameChrome(){
   $('mini-desc').textContent = config.description;
   $('dodge-view').hidden = gameId !== 'dodge';
   $('echo-view').hidden = gameId !== 'echo';
-  renderModes();
+  $('mini-mode-name').textContent='MODE '+config.modes[modeId].label;
+  $('mini-mode-description').textContent=config.modes[modeId].brief;
+  $('mini-understood').checked=false;
+  $('mini-briefing').classList.remove('is-confirmed');
+  startButton.disabled=true;
+  startButton.textContent='COMPRIS ! POUR JOUER';
   updateHud(0,gameId==='dodge'?'VIES':'MANCHE',gameId==='dodge'?'● ● ●':'0');
   $('mini-best').textContent = String(bestScore());
   setStatus(gameId==='dodge'?'Prêt ? Choisis ton mode et lance la partie.':'Prêt ? Observe bien : chaque détail compte.');
@@ -199,44 +277,13 @@ function updateGameChrome(){
   drawDodge();
 }
 
-function openGame(nextGame){
-  if(!GAMES[nextGame]) return;
-  lastLauncher = document.activeElement;
-  stopSession();
-  gameId = nextGame;
-  modeId = 'classic';
-  document.body.classList.remove('game-active');
-  document.body.classList.add('mini-active');
-  miniScreen.hidden = false;
-  $('home').setAttribute('aria-hidden','true');
-  $('main-game-screen').setAttribute('aria-hidden','true');
-  miniScreen.setAttribute('aria-hidden','false');
-  updateGameChrome();
-  window.scrollTo({top:0,behavior:'auto'});
-  $('mini-back').focus();
-}
-
 function leaveMiniGames(){
   stopSession();
-  miniScreen.hidden = true;
-  miniScreen.setAttribute('aria-hidden','true');
-  $('home').setAttribute('aria-hidden','false');
-  $('main-game-screen').setAttribute('aria-hidden','true');
-  document.body.classList.remove('mini-active');
-  window.scrollTo({top:0,behavior:'smooth'});
+  showHomeGames();
   if(lastLauncher && lastLauncher.isConnected) lastLauncher.focus();
 }
 
-function selectMode(nextMode){
-  if(!GAMES[gameId].modes[nextMode]) return;
-  if(phase==='running' || phase==='showing' || phase==='input' || phase==='paused'){
-    setStatus('Termine ou quitte la partie avant de changer de mode.');
-    return;
-  }
-  stopSession();
-  modeId = nextMode;
-  updateGameChrome();
-}
+window.addEventListener('pixelrush-return-home',showHomeGames);
 
 function startGame(){
   if(phase==='paused'){ resumeGame(); return; }
@@ -251,7 +298,7 @@ function startGame(){
 function makeDodgeState(config){
   return {
     score:0,elapsed:0,lives:config.lives,playerLane:1,objects:[],
-    spawnClock:0,invulnerable:0,gems:0,combo:0,flash:0
+    spawnClock:0,invulnerable:0,gems:0,combo:0,flash:0,hits:0
   };
 }
 
@@ -330,6 +377,7 @@ function dodgeLoop(now){
         vibrate(9);
       }else if(state.invulnerable<=0){
         state.lives--;
+        state.hits++;
         state.invulnerable = 850;
         state.flash = 250;
         state.combo = 0;
@@ -431,7 +479,7 @@ function makeEchoState(config){
   return {
     score:0,round:1,lives:config.lives,sequence:[],
     inputIndex:0,deadline:config.seconds?Date.now()+config.seconds*1000:0,
-    remainingMs:config.seconds*1000,config
+    remainingMs:config.seconds*1000,config,totalMistakes:0,cleanRounds:0,roundHadMistake:false
   };
 }
 
@@ -470,9 +518,12 @@ function updateEchoHud(){
   }
 }
 
+function clearPadFeedback(){echoPads.forEach(pad=>pad.classList.remove('active','correct','wrong'));}
+
 function flashPad(cell){
   const pad=echoPads[cell];
   if(!pad) return;
+  pad.classList.remove('correct','wrong');
   pad.classList.add('active');
   playTone(NOTES[cell],.2);
   schedule(()=>pad.classList.remove('active'),260);
@@ -483,9 +534,9 @@ function playEchoSequence(){
   clearTimeouts();
   phase='showing';
   state.inputIndex=0;
-  echoPads.forEach(pad=>{pad.disabled=true;pad.classList.remove('active');});
-  const order=state.config.reverse?[...state.sequence].reverse():state.sequence;
-  setStatus(state.config.reverse?'Observe, puis répète à l’envers.':'Observe bien la séquence.');
+  echoPads.forEach(pad=>{pad.disabled=true;pad.classList.remove('active','correct','wrong');});
+  const order=state.sequence;
+  setStatus(state.config.reverse?'Observe la séquence normalement… puis inverse-la.':'Observe bien la séquence.');
   const gap=560;
   order.forEach((cell,index)=>schedule(()=>flashPad(cell),420+index*gap));
   schedule(()=>{
@@ -500,6 +551,10 @@ function handleEchoInput(cell){
   if(gameId!=='echo' || phase!=='input' || !state) return;
   const expectedOrder=state.config.reverse?[...state.sequence].reverse():state.sequence;
   if(cell!==expectedOrder[state.inputIndex]){
+    const wrongPad=echoPads[cell];
+    if(wrongPad){wrongPad.classList.remove('correct');wrongPad.classList.add('wrong');schedule(()=>wrongPad.classList.remove('wrong'),360);}
+    state.totalMistakes++;
+    state.roundHadMistake=true;
     playTone(150,.14);
     vibrate([20,25,20]);
     echoPads.forEach(pad=>pad.disabled=true);
@@ -517,10 +572,15 @@ function handleEchoInput(cell){
     schedule(playEchoSequence,700);
     return;
   }
+  const correctPad=echoPads[cell];
+  if(correctPad){correctPad.classList.remove('wrong');correctPad.classList.add('correct');schedule(()=>correctPad.classList.remove('correct'),260);}
   playTone(NOTES[cell],.06);
   state.inputIndex++;
+  setStatus('VALIDÉ ✓ · '+state.inputIndex+'/'+expectedOrder.length);
   if(state.inputIndex>=expectedOrder.length){
     state.score+=state.sequence.length*10+state.round*5;
+    if(!state.roundHadMistake) state.cleanRounds++;
+    state.roundHadMistake=false;
     state.round++;
     state.sequence.push(Math.floor(Math.random()*9));
     echoPads.forEach(pad=>pad.disabled=true);
@@ -543,9 +603,28 @@ function finishMiniGame(title,detail){
   clearScheduled();
   const score=state?state.score:0;
   const record=saveRecord(score);
+  const rounds=state&&gameId==='echo'?state.round-1:0;
+  const earned=[];
+  if(gameId==='dodge' && state){
+    if(score>=100) earned.push('dodge_first');
+    if(state.gems>=10) earned.push('dodge_collector');
+    if(state.elapsed>=45) earned.push('dodge_survivor');
+    if(state.hits===0 && state.elapsed>=30) earned.push('dodge_untouched');
+    if(score>=2500) earned.push('dodge_ace');
+    if(state.elapsed>=180 && state.gems>=30) earned.push('dodge_mythic');
+  }
+  if(gameId==='echo' && state){
+    if(rounds>=3) earned.push('echo_first');
+    if(rounds>=8) earned.push('echo_streak');
+    if(rounds>=10 && state.totalMistakes===0) earned.push('echo_flawless');
+    if(modeId==='reverse' && rounds>=8) earned.push('echo_mirror');
+    if(rounds>=15) earned.push('echo_master');
+    if(modeId==='reverse' && rounds>=20 && state.totalMistakes===0) earned.push('echo_mythic');
+  }
+  if(earned.length && typeof window.PixelRushAwardTrophies==='function') window.PixelRushAwardTrophies(earned);
   $('mini-status').textContent=title+' — '+detail+(record?' Nouveau record !':'');
   if(gameId==='dodge') drawDodge();
-  echoPads.forEach(pad=>{pad.disabled=true;pad.classList.remove('active');});
+  echoPads.forEach(pad=>{pad.disabled=true;pad.classList.remove('active','correct','wrong');});
   setStartButton('REJOUER',false);
   updateHud(score,gameId==='dodge'?'VIES':'MANCHE',gameId==='dodge'?(state?state.lives:0):(state?state.round-1:0));
 }
@@ -563,7 +642,7 @@ function pauseGame(){
     clearScheduled();
   }
   if(echoInterval){clearInterval(echoInterval);echoInterval=0;}
-  if(gameId==='echo') echoPads.forEach(pad=>{pad.disabled=true;pad.classList.remove('active');});
+  if(gameId==='echo') echoPads.forEach(pad=>{pad.disabled=true;pad.classList.remove('active','correct','wrong');});
   phase='paused';
   setStatus('Partie en pause. Appuie sur REPRENDRE.');
   setStartButton('REPRENDRE',false);
@@ -587,9 +666,16 @@ function resumeGame(){
   }
 }
 
-document.querySelectorAll('[data-open-mini]').forEach(button=>button.addEventListener('click',()=>openGame(button.dataset.openMini)));
+document.querySelectorAll('[data-open-game]').forEach(button=>button.addEventListener('click',()=>chooseGame(button.dataset.openGame)));
+$('mode-back').addEventListener('click',showHomeGames);
 $('mini-back').addEventListener('click',leaveMiniGames);
-startButton.addEventListener('click',startGame);
+$('mini-understood').addEventListener('change',()=>{
+  const understood=$('mini-understood').checked;
+  startButton.disabled=!understood;
+  $('mini-briefing').classList.toggle('is-confirmed',understood);
+  startButton.textContent=understood?'JOUER ↗':'COMPRIS ! POUR JOUER';
+});
+startButton.addEventListener('click',()=>{if(!$('mini-understood').checked)return;startGame();});
 $('dodge-left').addEventListener('pointerdown',event=>{event.preventDefault();moveDodge(-1);});
 $('dodge-right').addEventListener('pointerdown',event=>{event.preventDefault();moveDodge(1);});
 echoPads.forEach(pad=>{
