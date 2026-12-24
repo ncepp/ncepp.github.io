@@ -177,6 +177,28 @@ const PIXEL_GAME = {
 };
 const gameCatalog = {pixel:PIXEL_GAME,dodge:GAMES.dodge,echo:GAMES.echo};
 
+function switchHomeView(from,to,direction){
+  if(viewTimer) window.clearTimeout(viewTimer);
+  const outgoing=$(from),incoming=$(to);
+  if(!outgoing||!incoming||outgoing===incoming)return;
+  outgoing.hidden=false;
+  outgoing.classList.remove('view-enter-left','view-enter-right','view-leave-left','view-leave-right');
+  incoming.hidden=true;
+  incoming.classList.remove('view-enter-left','view-enter-right','view-leave-left','view-leave-right');
+  outgoing.classList.add(direction==='forward'?'view-leave-left':'view-leave-right');
+  viewTimer=window.setTimeout(()=>{
+    outgoing.hidden=true;
+    outgoing.classList.remove('view-leave-left','view-leave-right');
+    incoming.hidden=false;
+    incoming.classList.remove('view-enter-left','view-enter-right');
+    void incoming.offsetWidth;
+    incoming.classList.add(direction==='forward'?'view-enter-right':'view-enter-left');
+    viewTimer=window.setTimeout(()=>{
+      incoming.classList.remove('view-enter-left','view-enter-right');
+      viewTimer=0;
+    },360);
+  },260);
+}
 function renderHomeModes(nextGame){
   if(viewTimer) window.clearTimeout(viewTimer);
   selectedGameId=nextGame;
@@ -204,24 +226,10 @@ function renderHomeModes(nextGame){
     button.addEventListener('click',()=>openSelectedGame(nextGame,id));
     list.appendChild(button);
   });
-  const first=$('home-game-select'),second=$('home-mode-select');
-  first.classList.add('view-leave-left');
-  second.hidden=false;
-  second.classList.remove('view-enter-right');
-  void second.offsetWidth;
-  second.classList.add('view-enter-right');
-  viewTimer=window.setTimeout(()=>{first.hidden=true;first.classList.remove('view-leave-left');viewTimer=0;},340);
+  switchHomeView('home-game-select','home-mode-select','forward');
 }
-
 function showHomeGames(){
-  if(viewTimer) window.clearTimeout(viewTimer);
-  const first=$('home-game-select'),second=$('home-mode-select');
-  second.classList.add('view-leave-right');
-  first.hidden=false;
-  first.classList.remove('view-enter-left');
-  void first.offsetWidth;
-  first.classList.add('view-enter-left');
-  viewTimer=window.setTimeout(()=>{second.hidden=true;second.classList.remove('view-leave-right');viewTimer=0;},340);
+  switchHomeView('home-mode-select','home-game-select','back');
   $('home').setAttribute('aria-hidden','false');
   $('main-game-screen').setAttribute('aria-hidden','true');
   miniScreen.hidden=true;
@@ -229,7 +237,6 @@ function showHomeGames(){
   document.body.classList.remove('game-active','mini-active');
   window.scrollTo({top:0,behavior:'auto'});
 }
-
 function openSelectedGame(nextGame,nextMode){
   if(!gameCatalog[nextGame]||!gameCatalog[nextGame].modes[nextMode])return;
   stopSession();
