@@ -610,11 +610,6 @@ function finish() {
 }
 
 function tap() {
-  if (state === 'ready' || state === 'over') {
-    if (!$('pixel-understood').checked) return;
-    start();
-    return;
-  }
   if (state !== 'running') return;
 
   // Retour haptique léger à chaque pression pendant la partie.
