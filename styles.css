@@ -352,3 +352,10 @@ body[data-theme="dark"] .trophy-item.unlocked{background:#26351f;border-color:#7
   .top-action{padding:7px 6px;font-size:7px}
   .top-action span{letter-spacing:-.2px}
 }
+
+/* Trophy rarity */
+.trophy-item[data-rarity="Peu commun"] .trophy-count { color: #43b88a; }
+.trophy-item[data-rarity="Rare"] .trophy-count { color: #438df5; }
+.trophy-item[data-rarity="Épique"] .trophy-count { color: #a76bff; }
+.trophy-item[data-rarity="Légendaire"] .trophy-count { color: #d99a25; }
+.trophy-item[data-rarity="Mythique"] .trophy-count { color: #f05b9e; }
