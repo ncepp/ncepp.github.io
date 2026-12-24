@@ -53,6 +53,7 @@ let echoInterval = 0;
 let audioContext = null;
 let pointerStart = null;
 let lastLauncher = null;
+let viewTimer = 0;
 
 function loadStore(){
   try{
@@ -146,6 +147,7 @@ function stopSession(){
   phase = 'idle';
   phaseBeforePause = 'idle';
   state = null;
+  clearPadFeedback();
 }
 
 function setStatus(message){
@@ -176,6 +178,7 @@ const PIXEL_GAME = {
 const gameCatalog = {pixel:PIXEL_GAME,dodge:GAMES.dodge,echo:GAMES.echo};
 
 function renderHomeModes(nextGame){
+  if(viewTimer) window.clearTimeout(viewTimer);
   selectedGameId=nextGame;
   const config=gameCatalog[nextGame];
   if(!config)return;
@@ -207,17 +210,18 @@ function renderHomeModes(nextGame){
   second.classList.remove('view-enter-right');
   void second.offsetWidth;
   second.classList.add('view-enter-right');
-  window.setTimeout(()=>{first.hidden=true;first.classList.remove('view-leave-left');},340);
+  viewTimer=window.setTimeout(()=>{first.hidden=true;first.classList.remove('view-leave-left');viewTimer=0;},340);
 }
 
 function showHomeGames(){
+  if(viewTimer) window.clearTimeout(viewTimer);
   const first=$('home-game-select'),second=$('home-mode-select');
   second.classList.add('view-leave-right');
   first.hidden=false;
   first.classList.remove('view-enter-left');
   void first.offsetWidth;
   first.classList.add('view-enter-left');
-  window.setTimeout(()=>{second.hidden=true;second.classList.remove('view-leave-right');},340);
+  viewTimer=window.setTimeout(()=>{second.hidden=true;second.classList.remove('view-leave-right');viewTimer=0;},340);
   $('home').setAttribute('aria-hidden','false');
   $('main-game-screen').setAttribute('aria-hidden','true');
   miniScreen.hidden=true;
@@ -271,8 +275,8 @@ function updateGameChrome(){
   startButton.textContent='COMPRIS ! POUR JOUER';
   updateHud(0,gameId==='dodge'?'VIES':'MANCHE',gameId==='dodge'?'● ● ●':'0');
   $('mini-best').textContent = String(bestScore());
-  setStatus(gameId==='dodge'?'Prêt ? Choisis ton mode et lance la partie.':'Prêt ? Observe bien : chaque détail compte.');
-  setStartButton('COMMENCER',false);
+  setStatus(gameId==='dodge'?'Prêt ? Après confirmation, esquive les obstacles.':'Prêt ? Après confirmation, observe la séquence.');
+  setStartButton('JOUER ↗',false);
   echoPads.forEach(pad=>{pad.disabled=true;pad.classList.remove('active');});
   drawDodge();
 }
