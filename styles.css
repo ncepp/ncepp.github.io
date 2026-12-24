@@ -452,3 +452,151 @@ body[data-theme="dark"] .dodge-controls button{background:var(--panel);border-co
 @media(prefers-reduced-motion:reduce){
   .arcade-card,.mini-mode,.echo-pad{transition:none!important}
 }
+
+/* ── Navigation en deux étapes : univers puis mode ── */
+.arcade-grid-home{grid-template-columns:1fr;gap:10px;margin:18px auto 10px;width:min(420px,100%)}
+.arcade-grid-home .arcade-card{min-height:72px;padding:13px 15px;border-radius:17px}
+.arcade-grid-home .arcade-icon{flex-basis:44px;width:44px;height:44px}
+.home-game-select,.home-mode-select{transition:opacity .28s ease,transform .34s cubic-bezier(.2,.8,.2,1)}
+.home-game-select.view-leave-left,.home-mode-select.view-leave-right{opacity:0;transform:translateX(-22px);pointer-events:none}
+.home-game-select.view-enter-left,.home-mode-select.view-enter-right{animation:homeViewIn .34s cubic-bezier(.2,.8,.2,1) both}
+@keyframes homeViewIn{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:translateX(0)}}
+.home-mode-select{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:10px}
+.home-mode-select h2{margin:8px 0 0;font-size:clamp(30px,8vw,48px);font-weight:900;letter-spacing:-2px;text-align:center}
+.home-mode-select .home-lead{text-align:center;margin:0 auto 8px}
+.home-back{align-self:flex-start;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--text);padding:9px 12px;font:800 9px "DM Mono",monospace;letter-spacing:.5px;cursor:pointer}
+.home-mode-list{display:grid;gap:10px;width:min(420px,100%);margin:4px auto 0}
+.home-mode-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:76px;padding:13px 16px;border:1.5px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);text-align:left;cursor:pointer;box-shadow:0 3px 0 color-mix(in srgb,var(--line) 75%,transparent);transition:transform .18s,border-color .18s,background .18s}
+.home-mode-option:active{transform:translateY(2px);box-shadow:none}
+.home-mode-option:hover{border-color:var(--purple);background:color-mix(in srgb,var(--purple) 7%,var(--panel))}
+.home-mode-copy{display:grid;gap:5px}
+.home-mode-copy strong{font:900 12px Manrope,sans-serif;letter-spacing:.7px}
+.home-mode-copy small{color:var(--muted);font-size:10px;line-height:1.35}
+.home-mode-arrow{color:#718fd6;font-size:20px;font-weight:900}
+.home-footer{display:flex;justify-content:center;gap:13px;margin-top:8px;font:8px "DM Mono",monospace;letter-spacing:.4px}
+.home-footer a{color:var(--muted)}
+body[data-theme="dark"] .home-mode-option,body[data-theme="dark"] .home-back{background:#171d2b;border-color:var(--line);color:var(--text)}
+body[data-theme="dark"] .home-mode-option:hover{background:#29283e}
+
+/* ── Encoche de règles et confirmation avant de jouer ── */
+.mode-briefing{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid color-mix(in srgb,var(--purple) 35%,var(--line));border-radius:13px;background:color-mix(in srgb,var(--purple) 8%,var(--panel));min-width:0}
+.briefing-copy{min-width:0;flex:1}
+.briefing-kicker{display:block;color:#718fd6;font:900 8px "DM Mono",monospace;letter-spacing:1px}
+.briefing-copy p{margin:4px 0 0;color:var(--muted);font-size:10px;line-height:1.35}
+.briefing-check{flex:none;display:flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font:900 8px "DM Mono",monospace;letter-spacing:.55px;cursor:pointer;white-space:nowrap}
+.briefing-check input{width:15px;height:15px;margin:0;accent-color:#91c94b}
+.mode-briefing.is-confirmed{border-color:#9acb4f;background:color-mix(in srgb,var(--lime) 10%,var(--panel))}
+.mode-briefing.is-confirmed .briefing-copy p{font-size:9px}
+.play-button:disabled,.mini-start:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.25);transform:none;box-shadow:none}
+body[data-theme="dark"] .mode-briefing{background:#22243a;border-color:#494663}
+body[data-theme="dark"] .briefing-check{background:#171d2b;border-color:#3a4357;color:var(--text)}
+
+/* ── Vue mini-jeux : une seule hauteur d’écran ── */
+body.mini-active{overflow:hidden}
+body.mini-active .topbar{position:relative}
+.mini-screen{position:fixed;top:50px;left:50%;transform:translateX(-50%);width:min(620px,calc(100% - 24px));height:calc(100svh - 50px);max-height:calc(100svh - 50px);margin:0;padding:8px 0 10px;display:flex;flex-direction:column;gap:8px;overflow:hidden;z-index:3}
+.mini-screen[hidden]{display:none!important}
+.mini-header{flex:0 0 auto;align-items:center;gap:8px;margin:0;min-height:48px}
+.mini-header h1{font-size:clamp(25px,6vw,36px);line-height:1;margin:3px 0;letter-spacing:-1.6px}
+.mini-header .lead{display:none}
+.mini-back{margin:0;padding:8px 10px}
+.mini-card{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:hidden;padding:10px;border-radius:19px}
+.mini-briefing{flex:0 0 auto;padding:8px 9px}
+.mini-briefing .briefing-copy p{font-size:9px}
+.mini-hud{flex:0 0 auto;margin:0}
+.mini-stage{flex:1 1 auto;min-height:0;width:100%;padding:7px;display:flex;align-items:center;justify-content:center}
+.dodge-view{height:100%;min-height:0;grid-template-rows:minmax(0,1fr) auto;gap:6px}
+#dodge-canvas{height:min(43svh,420px);width:auto;max-height:100%;max-width:100%;aspect-ratio:6/7}
+.dodge-controls{flex:0 0 auto;width:min(100%,360px)}
+.dodge-controls button{height:38px}
+.echo-view{height:100%;min-height:0;grid-template-rows:minmax(0,1fr) auto;gap:5px}
+.echo-grid{width:min(100%,min(37svh,340px));gap:7px;max-height:100%}
+.echo-pad{width:100%;min-height:0;border-radius:13px;position:relative;overflow:hidden}
+.echo-pad.correct{animation:echoCorrect .24s ease-out;border-color:#fff;box-shadow:0 0 0 4px #b9ed65,0 0 24px #91ca4f;filter:brightness(1.2)}
+.echo-pad.correct::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:900 clamp(20px,5vw,36px) Manrope,sans-serif;text-shadow:0 2px 8px #25301899}
+.echo-pad.wrong{animation:echoWrong .32s ease-out;border-color:#fff;box-shadow:0 0 0 4px #ff6969,0 0 23px #ff6969;filter:saturate(.7) brightness(.8)}
+.echo-pad.wrong::after{content:"×";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:900 clamp(22px,6vw,38px) Manrope,sans-serif;text-shadow:0 2px 8px #501b1b99}
+@keyframes echoCorrect{0%{transform:scale(.88)}65%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes echoWrong{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.echo-pad.active{z-index:1}
+.echo-note{font-size:8px}
+.mini-status{flex:0 0 auto;min-height:22px;margin:0;font-size:10px}
+.mini-start{flex:0 0 auto;min-height:43px;padding:11px 15px}
+.mini-footnote{display:none}
+body[data-theme="dark"] .echo-pad.correct::after,body[data-theme="dark"] .echo-pad.wrong::after{text-shadow:0 2px 8px #000}
+
+/* ── Pixel Rush : même briefing, format compact ── */
+.pixel-briefing{width:100%;max-width:620px;margin:0 auto 7px;flex:0 0 auto}
+.game-screen{min-height:0}
+.game-card{min-height:0}
+@media(max-width:600px){
+  .home-screen{padding:10px 14px;overflow:hidden}
+  .home-content{width:min(440px,100%);gap:0}
+  .home-mark{margin:0 0 10px}
+  .home-screen h1{font-size:clamp(38px,10vw,56px);margin:8px 0}
+  .home-lead{font-size:11px;margin:0 auto 8px}
+  .arcade-grid-home{gap:8px;margin:12px auto 7px}
+  .arcade-grid-home .arcade-card{min-height:66px;padding:9px 11px}
+  .arcade-grid-home .arcade-icon{width:38px;height:38px;flex-basis:38px;font-size:19px}
+  .arcade-copy strong{font-size:10px}
+  .arcade-copy small{font-size:9px}
+  .home-tools{margin-top:5px;font-size:8px}
+  .daily-mission{margin:6px auto 0;padding:7px 9px}
+  .home-footnote{margin:7px 0 0;font-size:7px}
+  .home-footer{gap:9px;margin-top:5px;font-size:7px}
+  .home-mode-select{height:100%;justify-content:center;gap:8px}
+  .home-mode-select h2{font-size:34px;margin:5px 0 0}
+  .home-mode-list{gap:9px}
+  .home-mode-option{min-height:68px;padding:11px 13px}
+  .home-mode-copy strong{font-size:11px}
+  .home-mode-copy small{font-size:9px}
+  .game-screen{gap:6px}
+  .pixel-briefing{margin-bottom:0;padding:7px 9px}
+  .pixel-briefing .briefing-copy p{font-size:9px}
+  .game-card{padding:8px 8px 7px}
+  .mini-screen{top:50px;height:calc(100svh - 50px);padding:6px 0 8px;gap:6px}
+  .mini-header{min-height:42px}
+  .mini-header h1{font-size:28px}
+  .mini-card{padding:8px;gap:6px}
+  .mini-briefing{padding:7px 8px}
+  .briefing-kicker{font-size:7px}
+  .mini-briefing .briefing-copy p{font-size:8px;margin-top:2px}
+  .briefing-check{padding:6px 7px;font-size:7px}
+  .mini-hud span{font-size:7px}
+  .mini-hud strong{font-size:18px}
+  .mini-hud-center strong{font-size:12px}
+  .mini-stage{padding:5px}
+  #dodge-canvas{height:min(43svh,390px)}
+  .dodge-controls button{height:35px}
+  .echo-grid{width:min(100%,min(37svh,310px));gap:6px}
+  .echo-note{font-size:7px}
+  .mini-status{font-size:9px;min-height:20px}
+  .mini-start{min-height:39px;padding:9px}
+}
+@media(max-width:380px){
+  .arcade-grid-home .arcade-card{gap:8px;padding:8px}
+  .arcade-tag{font-size:7px}
+  .home-mode-option{min-height:62px;padding:9px 10px}
+  .mini-header h1{font-size:25px}
+  .mini-card{padding:7px;gap:5px}
+  .mini-briefing .briefing-copy p{font-size:7px}
+  .echo-grid{width:min(100%,min(35svh,282px))}
+}
+@media(max-height:740px) and (max-width:600px){
+  .home-mark{margin-bottom:5px}
+  .home-screen h1{font-size:37px;margin:5px 0}
+  .arcade-grid-home{gap:6px;margin:8px auto 4px}
+  .arcade-grid-home .arcade-card{min-height:58px}
+  .daily-mission{margin-top:4px;padding:5px 8px}
+  .home-footnote,.home-footer{margin-top:4px}
+  .mini-header{min-height:36px}
+  .mini-card{padding:6px;gap:4px}
+  .mini-briefing{padding:5px 7px}
+  .mini-stage{padding:4px}
+  #dodge-canvas{height:min(39svh,310px)}
+  .echo-grid{width:min(100%,min(32svh,250px))}
+  .mini-start{min-height:36px}
+}
+@media(prefers-reduced-motion:reduce){
+  .home-game-select,.home-mode-select,.home-mode-option,.echo-pad{animation:none!important;transition:none!important}
+}
