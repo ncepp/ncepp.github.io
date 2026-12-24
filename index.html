@@ -9,15 +9,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261224-1">
-<script src="app.js?v=20261224-1" defer></script>
+<link rel="stylesheet" href="styles.css?v=20261224-2">
+<script src="app.js?v=20261224-2" defer></script>
+<script src="arcade.js?v=20261224-2" defer></script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6236558595801212"
      crossorigin="anonymous"></script>
 </head>
 <body>
 <div class="glow glow-a"></div><div class="glow glow-b"></div>
 <header class="topbar"><a class="brand" href="#"><span class="brand-icon">P</span> PIXEL<span class="brand-light">RUSH</span></a><div class="top-actions"><button id="open-trophies" class="top-action" type="button" aria-haspopup="dialog">🏆 <span>TROPHÉES</span></button><button id="open-settings" class="top-action settings-top" type="button" aria-label="Ouvrir les paramètres" aria-haspopup="dialog">⚙️ <span>PARAMÈTRES</span></button></div></header>
-<main class="home-screen" id="home"><div class="home-content"><div class="home-mark"><span class="brand-icon">P</span> PIXEL<span>RUSH</span></div><div class="home-eyebrow"><span class="live-dot"></span> LE DÉFI EST LANCÉ</div><h1>PRÊT À<br><span>RÉAGIR ?</span></h1><p class="home-lead">Un doigt. Des réflexes. Un seul objectif : battre ton record.</p><button class="home-play" id="home-play" type="button">JOUER <span>↗</span></button><div class="mode-heading">CHOISIS TON DÉFI</div><div class="mode-picker" role="group" aria-label="Mode de jeu"><button class="mode-option selected" data-mode="classic" type="button"><strong>CLASSIQUE</strong><small>3 vies · équilibre parfait</small></button><button class="mode-option" data-mode="rush" type="button"><strong>RUSH</strong><small>1 vie · vitesse extrême</small></button><button class="mode-option" data-mode="endless" type="button"><strong>ENDURANCE</strong><small>5 vies · tiens le plus longtemps</small></button></div><div class="home-tools"><span id="home-record">RECORD : 0</span></div><div class="daily-mission" id="daily-mission"><span>OBJECTIF DU JOUR</span><strong>Atteins 500 points en une partie</strong><small>Un nouveau défi chaque jour.</small></div><p class="home-footnote">PIXEL RUSH · FAIT POUR LES DÉFIS ENTRE AMIS</p><nav class="home-footer" aria-label="Informations"><a href="a-propos.html">À PROPOS</a><a href="confidentialite.html">CONFIDENTIALITÉ</a><a href="mentions-legales.html">MENTIONS LÉGALES</a></nav></div></main><main class="shell game-screen" aria-label="Jeu">
+<main class="home-screen" id="home"><div class="home-content"><div class="home-mark"><span class="brand-icon">P</span> PIXEL<span>RUSH</span></div><div class="home-eyebrow"><span class="live-dot"></span> LE DÉFI EST LANCÉ</div><h1>PRÊT À<br><span>RÉAGIR ?</span></h1><p class="home-lead">Un doigt. Des réflexes. Un seul objectif : battre ton record.</p><button class="home-play" id="home-play" type="button">JOUER <span>↗</span></button><div class="mode-heading">CHOISIS TON DÉFI</div><div class="mode-picker" role="group" aria-label="Mode de jeu"><button class="mode-option selected" data-mode="classic" type="button"><strong>CLASSIQUE</strong><small>3 vies · équilibre parfait</small></button><button class="mode-option" data-mode="rush" type="button"><strong>RUSH</strong><small>1 vie · vitesse extrême</small></button><button class="mode-option" data-mode="endless" type="button"><strong>ENDURANCE</strong><small>5 vies · tiens le plus longtemps</small></button></div><div class="arcade-divider"><span>CHANGE D’UNIVERS</span><i></i></div><div class="arcade-grid" aria-label="Autres jeux">
+<button class="arcade-card" type="button" data-open-mini="dodge"><span class="arcade-icon">🛸</span><span class="arcade-copy"><strong>NEON DODGE</strong><small>Trois voies. Des obstacles. Garde le cap.</small></span><span class="arcade-tag">3 MODES ↗</span></button>
+<button class="arcade-card" type="button" data-open-mini="echo"><span class="arcade-icon">🧠</span><span class="arcade-copy"><strong>ECHO GRID</strong><small>Mémorise les séquences et déjoue le miroir.</small></span><span class="arcade-tag">3 MODES ↗</span></button>
+</div><div class="home-tools"><span id="home-record">RECORD : 0</span></div><div class="daily-mission" id="daily-mission"><span>OBJECTIF DU JOUR</span><strong>Atteins 500 points en une partie</strong><small>Un nouveau défi chaque jour.</small></div><p class="home-footnote">PIXEL RUSH · FAIT POUR LES DÉFIS ENTRE AMIS</p><nav class="home-footer" aria-label="Informations"><a href="a-propos.html">À PROPOS</a><a href="confidentialite.html">CONFIDENTIALITÉ</a><a href="mentions-legales.html">MENTIONS LÉGALES</a></nav></div></main><main class="shell game-screen" aria-label="Jeu">
 <section class="intro">
   <div class="eyebrow"><span class="live-dot"></span> TESTE TES RÉFLEXES</div>
   <h1>Un tap.<br><span>Un timing parfait.</span></h1>
@@ -47,6 +51,43 @@
   <div><span class="share-kicker">RÉSULTAT DE LA PARTIE</span><h2 id="result-title">Tu peux faire mieux ?</h2><p id="result-detail">Partage ton résultat et défie tes amis.</p><div class="achievement" id="achievement"></div></div><button class="share-button" id="share" type="button">PARTAGER MON SCORE <span>↗</span></button>
 </section>
 <footer><span>PIXEL RUSH</span><nav aria-label="Informations"><a href="a-propos.html">À PROPOS</a><a href="confidentialite.html">CONFIDENTIALITÉ</a><a href="mentions-legales.html">MENTIONS LÉGALES</a></nav></footer>
+</main>
+<main class="mini-screen shell" id="mini-screen" hidden aria-label="Mini-jeu">
+  <header class="mini-header">
+    <div><span class="eyebrow" id="mini-eyebrow">ARCADE · AGILITÉ</span><h1 id="mini-title">NEON DODGE</h1><p class="lead" id="mini-desc"></p></div>
+    <button class="back-home mini-back" id="mini-back" type="button">↩ MENU</button>
+  </header>
+  <section class="mini-card">
+    <div class="mini-modes" id="mini-modes" role="group" aria-label="Mode du mini-jeu"></div>
+    <div class="mini-hud">
+      <div><span>POINTS</span><strong id="mini-score">0</strong></div>
+      <div class="mini-hud-center"><span id="mini-middle-label">VIES</span><strong id="mini-middle">● ● ●</strong></div>
+      <div class="mini-hud-right"><span>RECORD</span><strong id="mini-best">0</strong></div>
+    </div>
+    <div class="mini-stage">
+      <div class="dodge-view" id="dodge-view">
+        <canvas id="dodge-canvas" width="480" height="560" aria-label="Jeu Neon Dodge : évite les obstacles en changeant de voie"></canvas>
+        <div class="dodge-controls"><button id="dodge-left" type="button" aria-label="Aller à gauche">←</button><span>CHANGER DE VOIE</span><button id="dodge-right" type="button" aria-label="Aller à droite">→</button></div>
+      </div>
+      <div class="echo-view" id="echo-view" hidden>
+        <div class="echo-grid" id="echo-grid" aria-label="Grille de mémoire">
+          <button class="echo-pad" type="button" data-cell="0" aria-label="Case 1"></button>
+          <button class="echo-pad" type="button" data-cell="1" aria-label="Case 2"></button>
+          <button class="echo-pad" type="button" data-cell="2" aria-label="Case 3"></button>
+          <button class="echo-pad" type="button" data-cell="3" aria-label="Case 4"></button>
+          <button class="echo-pad" type="button" data-cell="4" aria-label="Case 5"></button>
+          <button class="echo-pad" type="button" data-cell="5" aria-label="Case 6"></button>
+          <button class="echo-pad" type="button" data-cell="6" aria-label="Case 7"></button>
+          <button class="echo-pad" type="button" data-cell="7" aria-label="Case 8"></button>
+          <button class="echo-pad" type="button" data-cell="8" aria-label="Case 9"></button>
+        </div>
+        <p class="echo-note">Observe les flashs, puis touche les cases dans le bon ordre.</p>
+      </div>
+    </div>
+    <p class="mini-status" id="mini-status" role="status" aria-live="polite">Prêt à jouer ?</p>
+    <button class="mini-start" id="mini-start" type="button">COMMENCER</button>
+    <p class="mini-footnote">Tes records sont enregistrés séparément pour chaque mode.</p>
+  </section>
 </main>
 <section class="trophies-backdrop" id="trophies-backdrop" hidden><div class="trophies-panel" role="dialog" aria-modal="true" aria-labelledby="trophies-title"><div class="settings-header"><div><span class="settings-kicker">COLLECTION</span><h2 id="trophies-title">Mes trophées 🏆</h2></div><button class="settings-close" id="close-trophies" type="button" aria-label="Fermer les trophées">✕</button></div><p class="trophies-summary" id="trophies-summary">0 badge obtenu</p><div class="trophy-list" id="trophy-list"></div><p class="settings-note">Chaque badge gagné est conservé ici, avec son nombre d’obtentions.</p></div></section>
 <section class="settings-backdrop" id="settings-backdrop" hidden>
