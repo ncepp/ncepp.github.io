@@ -158,20 +158,44 @@ function drawScreenFx(dt = 16) {
 }
 
 let stats = { games: 0, total: 0, perfects: 0, badges: {} };
-const today = new Date().toISOString().slice(0, 10);
+const localDate = new Date();
+const today = [localDate.getFullYear(), String(localDate.getMonth()+1).padStart(2,'0'), String(localDate.getDate()).padStart(2,'0')].join('-');
 
 // Load saved data
+const safeInt = value => {
+  const number = Number(value);
+  return Number.isFinite(number) ? Math.max(0, Math.floor(number)) : 0;
+};
+
 try {
   const saved = JSON.parse(localStorage.getItem(STORE) || '{}');
-  bestScores = { classic: 0, rush: 0, endless: 0, ...(saved.bestScores || {}) };
-  if (!saved.bestScores) bestScores.classic = Number(saved.best) || 0;
-  best = Number(bestScores.classic) || 0;
-  stats = { ...stats, ...(saved.stats || {}) };
-  stats.badges = { ...(saved.stats && saved.stats.badges || {}) };
+  const rawScores = saved && saved.bestScores && typeof saved.bestScores === 'object' ? saved.bestScores : {};
+  bestScores = {
+    classic: safeInt(rawScores.classic),
+    rush: safeInt(rawScores.rush),
+    endless: safeInt(rawScores.endless)
+  };
+  if (!saved.bestScores) bestScores.classic = safeInt(saved.best);
+  best = bestScores.classic;
+  const rawStats = saved && saved.stats && typeof saved.stats === 'object' ? saved.stats : {};
+  const rawBadges = rawStats.badges && typeof rawStats.badges === 'object' ? rawStats.badges : {};
+  stats = {
+    games: safeInt(rawStats.games),
+    total: safeInt(rawStats.total),
+    perfects: safeInt(rawStats.perfects),
+    badges: {}
+  };
+  Object.keys(rawBadges).forEach(id => {
+    if (/^[a-z0-9_-]+$/i.test(id)) stats.badges[id] = safeInt(rawBadges[id]);
+  });
   dailyDone = saved.dailyDate === today && !!saved.dailyDone;
   soundOn = saved.soundOn !== false;
   theme = saved.theme === 'dark' ? 'dark' : 'light';
-} catch (e) {}
+} catch (e) {
+  bestScores = { classic: 0, rush: 0, endless: 0 };
+  best = 0;
+  stats = { games: 0, total: 0, perfects: 0, badges: {} };
+}
 
 function persist() {
   try {
@@ -360,10 +384,8 @@ function draw() {
 
   // Cursor bar
   ctx.fillStyle = accent;
-  ctx.shadowColor = accent;
-  ctx.shadowBlur = 18;
-  ctx.fillRect(pos - 3, 58, 6, 64);
   ctx.shadowBlur = 0;
+  ctx.fillRect(pos - 3, 58, 6, 64);
 
   // Cursor head
   ctx.beginPath();
@@ -902,6 +924,11 @@ function setTheme(next) {
 }
 themeLight.addEventListener('click', () => setTheme('light'));
 themeDark.addEventListener('click', () => setTheme('dark'));
+themeSlider.addEventListener('pointerdown', event => {
+  const bounds = themeSlider.getBoundingClientRect();
+  const ratio = bounds.width ? (event.clientX - bounds.left) / bounds.width : 0;
+  setTheme(ratio < 0.5 ? 'light' : 'dark');
+});
 themeSlider.addEventListener('input', () => {
   const position = Number(themeSlider.value);
   if (position <= 40) setTheme('light');
@@ -930,6 +957,7 @@ if (dailyDone) {
 
 playBtn.addEventListener('click', start);
 arena.addEventListener('pointerdown', event => {
+  if (event.isPrimary === false || event.button !== 0) return;
   event.preventDefault();
   tap();
 });
@@ -941,6 +969,7 @@ shareBtn.addEventListener('click', async () => {
   try {
     const card = generateScoreCard();
     const blob = await new Promise(resolve => card.toBlob(resolve, 'image/png'));
+    if (!blob) throw new Error('La carte de score ne peut pas être générée.');
     const file = new File([blob], 'pixel-rush-score.png', { type: 'image/png' });
 
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
