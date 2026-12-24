@@ -494,7 +494,7 @@ body[data-theme="dark"] .briefing-check{background:#171d2b;border-color:#3a4357;
 /* ── Vue mini-jeux : une seule hauteur d’écran ── */
 body.mini-active{overflow:hidden}
 body.mini-active .topbar{position:relative}
-.mini-screen{position:fixed;top:50px;left:50%;transform:translateX(-50%);width:min(620px,calc(100% - 24px));height:calc(100svh - 50px);max-height:calc(100svh - 50px);margin:0;padding:8px 0 10px;display:flex;flex-direction:column;gap:8px;overflow:hidden;z-index:3}
+.mini-screen{position:fixed;top:72px;left:50%;transform:translateX(-50%);width:min(620px,calc(100% - 24px));height:calc(100svh - 72px);max-height:calc(100svh - 72px);margin:0;padding:8px 0 10px;display:flex;flex-direction:column;gap:8px;overflow:hidden;z-index:3}
 .mini-screen[hidden]{display:none!important}
 .mini-header{flex:0 0 auto;align-items:center;gap:8px;margin:0;min-height:48px}
 .mini-header h1{font-size:clamp(25px,6vw,36px);line-height:1;margin:3px 0;letter-spacing:-1.6px}
