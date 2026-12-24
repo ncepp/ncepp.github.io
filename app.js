@@ -505,7 +505,7 @@ function reset() {
 }
 
 function start() {
-  if (state === 'running') return;
+  if (state === 'running' || !$('pixel-understood').checked) return;
   clearComboVisual();
   particles = [];
   clearScreenFx();
@@ -611,6 +611,7 @@ function finish() {
 
 function tap() {
   if (state === 'ready' || state === 'over') {
+    if (!$('pixel-understood').checked) return;
     start();
     return;
   }
@@ -817,33 +818,72 @@ function roundRect(ctx, x, y, w, h, r, fill = false) {
 // Event listeners
 backHomeBtn.addEventListener('click', () => {
   reset();
-  $('home').setAttribute('aria-hidden', 'false');
-  $('main-game-screen').setAttribute('aria-hidden', 'true');
-  document.body.classList.remove('game-active');
+  $('pixel-understood').checked=false;
+  playBtn.disabled=true;
+  $('pixel-briefing').classList.remove('is-confirmed');
   document.body.removeAttribute('data-combo-tier');
   document.documentElement.style.removeProperty('--combo-color');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.dispatchEvent(new CustomEvent('pixelrush-return-home'));
 });
 
-$('home-play').addEventListener('click', () => {
-  startMusic();
-  $('home').setAttribute('aria-hidden', 'true');
-  $('main-game-screen').setAttribute('aria-hidden', 'false');
-  document.body.classList.add('game-active');
-  window.scrollTo(0, 0);
+const pixelModeBriefs = {
+  classic:'Arrête le curseur dans la zone colorée. Trois vies pour trouver le bon timing.',
+  rush:'Le curseur accélère fortement et la zone est plus étroite. Une seule erreur peut tout arrêter.',
+  endless:'La partie commence plus doucement, avec cinq vies. Tiens le plus longtemps possible.'
+};
+window.addEventListener('pixelrush-mode-selected', event => {
+  const next=event.detail && event.detail.mode;
+  if(!modes[next])return;
+  chooseMode(next);
+  reset();
+  $('pixel-briefing-title').textContent='MODE '+modes[next].name;
+  $('pixel-briefing-description').textContent=pixelModeBriefs[next];
+  $('pixel-understood').checked=false;
+  $('pixel-briefing').classList.remove('is-confirmed');
+  playBtn.disabled=true;
+  $('home').setAttribute('aria-hidden','true');
+  $('main-game-screen').setAttribute('aria-hidden','false');
 });
-
-document.querySelectorAll('.mode-option').forEach(b =>
-  b.addEventListener('click', () => chooseMode(b.dataset.mode))
-);
+$('pixel-understood').addEventListener('change',()=>{
+  const understood=$('pixel-understood').checked;
+  playBtn.disabled=!understood;
+  $('pixel-briefing').classList.toggle('is-confirmed',understood);
+  if(understood) playBtn.innerHTML='JOUER <span>↗</span>';
+});
 
 const trophyDefinitions = [{"id":"centenaire","icon":"🔥","name":"Échauffement","desc":"500 points en une partie.","rarity":"Commun"},{"id":"serie5","icon":"🎯","name":"En rythme","desc":"Combo de 8.","rarity":"Commun"},{"id":"lynx","icon":"💎","name":"Œil de lynx","desc":"10 parfaits en une partie.","rarity":"Peu commun"},{"id":"machine","icon":"⚡","name":"Machine de guerre","desc":"2 500 points en une partie.","rarity":"Rare"},{"id":"habitue","icon":"🎮","name":"Habitué","desc":"Termine 50 parties.","rarity":"Peu commun"},{"id":"precision","icon":"🔮","name":"Précision","desc":"1 500 points et 8 parfaits.","rarity":"Rare"},{"id":"serie10","icon":"🔥","name":"Sans faute","desc":"Combo de 15.","rarity":"Épique"},{"id":"laser","icon":"👁️","name":"Vision laser","desc":"25 parfaits en une partie.","rarity":"Épique"},{"id":"collectionneur","icon":"🏅","name":"Collectionneur","desc":"50 000 points cumulés.","rarity":"Épique"},{"id":"combo20","icon":"☄️","name":"Déchaîné","desc":"Combo de 20.","rarity":"Légendaire"},{"id":"maitre","icon":"💠","name":"Maître du timing","desc":"3 000 points et 20 parfaits.","rarity":"Légendaire"},{"id":"legende","icon":"👑","name":"Légende","desc":"7 500 points en une partie.","rarity":"Légendaire"},{"id":"mythique","icon":"🌌","name":"Mythique","desc":"10 000 points et combo de 25.","rarity":"Mythique"}];
+const miniTrophyDefinitions = [
+  {id:'dodge_first',game:'NEON DODGE',icon:'🛸',name:'Premier slalom',desc:'100 points en une partie.',rarity:'Commun'},
+  {id:'dodge_collector',game:'NEON DODGE',icon:'💎',name:'Ramasseur d’éclats',desc:'Récupère 10 éclats en une partie.',rarity:'Peu commun'},
+  {id:'dodge_survivor',game:'NEON DODGE',icon:'⏱️',name:'Zone de turbulence',desc:'Survis 45 secondes.',rarity:'Rare'},
+  {id:'dodge_untouched',game:'NEON DODGE',icon:'🛡️',name:'Sans égratignure',desc:'Survis 30 secondes sans collision.',rarity:'Épique'},
+  {id:'dodge_ace',game:'NEON DODGE',icon:'🏁',name:'As du circuit',desc:'Atteins 2 500 points.',rarity:'Légendaire'},
+  {id:'dodge_mythic',game:'NEON DODGE',icon:'🌌',name:'Fantôme néon',desc:'Survis 180 secondes et récupère 30 éclats.',rarity:'Mythique'},
+  {id:'echo_first',game:'ECHO GRID',icon:'🧠',name:'Écho d’ouverture',desc:'Valide 3 manches en une partie.',rarity:'Commun'},
+  {id:'echo_streak',game:'ECHO GRID',icon:'🔁',name:'Mémoire active',desc:'Valide 8 manches en une partie.',rarity:'Peu commun'},
+  {id:'echo_flawless',game:'ECHO GRID',icon:'✨',name:'Sans hésitation',desc:'Valide 10 manches sans aucune erreur.',rarity:'Rare'},
+  {id:'echo_mirror',game:'ECHO GRID',icon:'🪞',name:'Miroir brisé',desc:'Valide 8 manches en mode Miroir.',rarity:'Épique'},
+  {id:'echo_master',game:'ECHO GRID',icon:'📚',name:'Mémoire d’acier',desc:'Valide 15 manches en une partie.',rarity:'Légendaire'},
+  {id:'echo_mythic',game:'ECHO GRID',icon:'🌠',name:'Écho absolu',desc:'Valide 20 manches en Miroir sans erreur.',rarity:'Mythique'}
+];
+const allTrophyDefinitions = [
+  ...trophyDefinitions.map(badge=>({...badge,game:'PIXEL RUSH'})),
+  ...miniTrophyDefinitions
+];
+window.PixelRushAwardTrophies = ids => {
+  const valid = new Set(allTrophyDefinitions.map(badge=>badge.id));
+  const awarded = [...new Set((Array.isArray(ids)?ids:[]).filter(id=>valid.has(id)))];
+  awarded.forEach(id=>{stats.badges[id]=(Number(stats.badges[id])||0)+1;});
+  if(awarded.length){persist();renderTrophies();}
+  return awarded;
+};
+
 function renderTrophies() {
   const list = $('trophy-list');
   if (!list) return;
   list.replaceChildren();
   let total = 0;
-  trophyDefinitions.forEach(badge => {
+  allTrophyDefinitions.forEach(badge => {
     const count = Number(stats.badges[badge.id]) || 0;
     total += count;
     const item = document.createElement('div');
@@ -856,7 +896,7 @@ function renderTrophies() {
     const name = document.createElement('strong');
     name.textContent = badge.name;
     const desc = document.createElement('small');
-    desc.textContent = badge.rarity + ' · ' + badge.desc;
+    desc.textContent = badge.game + ' · ' + badge.rarity + ' · ' + badge.desc;
     item.dataset.rarity = badge.rarity;
     details.append(name, desc);
     const number = document.createElement('span');
@@ -865,7 +905,7 @@ function renderTrophies() {
     item.append(icon, details, number);
     list.appendChild(item);
   });
-  $('trophies-summary').textContent = total + ' badge' + (total > 1 ? 's' : '') + ' obtenu' + (total > 1 ? 's' : '') + ' · ' + trophyDefinitions.filter(b => (Number(stats.badges[b.id]) || 0) > 0).length + '/' + trophyDefinitions.length + ' types débloqués';
+  $('trophies-summary').textContent = total + ' badge' + (total > 1 ? 's' : '') + ' obtenu' + (total > 1 ? 's' : '') + ' · ' + allTrophyDefinitions.filter(b => (Number(stats.badges[b.id]) || 0) > 0).length + '/' + allTrophyDefinitions.length + ' types débloqués';
 }
 const trophiesBackdrop = $('trophies-backdrop');
 $('open-trophies').addEventListener('click', () => {
@@ -968,7 +1008,7 @@ if (dailyDone) {
   $('daily-mission').querySelector('strong').textContent = 'Objectif validé ! Reviens demain.';
 }
 
-playBtn.addEventListener('click', start);
+playBtn.addEventListener('click', () => { if(playBtn.disabled) return; startMusic(); start(); });
 arena.addEventListener('pointerdown', event => {
   if (event.isPrimary === false || event.button !== 0) return;
   event.preventDefault();
