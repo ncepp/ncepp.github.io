@@ -324,7 +324,7 @@ function dodgeLoop(now){
     if(object.y > playerY-22 && object.y < playerY+22 && object.lane===state.playerLane){
       if(object.type==='gem'){
         state.gems++;
-        state.score += 12;
+        state.score = Math.floor(state.elapsed*config.scoreRate + state.gems*12);
         playTone(880,.09);
         vibrate(9);
       }else if(state.invulnerable<=0){
