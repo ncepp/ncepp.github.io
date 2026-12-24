@@ -613,3 +613,7 @@ body[data-theme="dark"] .echo-pad.correct::after,body[data-theme="dark"] .echo-p
 .home-game-select[hidden],.home-mode-select[hidden]{display:none!important}
 .home-game-select.view-leave-left,.home-mode-select.view-leave-right{pointer-events:none}
 .mode-briefing.is-confirmed{display:none!important}
+
+#home-game-select[hidden],#home-mode-select[hidden]{display:none!important}
+#home-game-select.view-leave-left{opacity:0;transform:translateX(-22px);pointer-events:none}
+#home-game-select.view-enter-left{animation:homeViewIn .34s cubic-bezier(.2,.8,.2,1) both}
