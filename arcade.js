@@ -115,9 +115,13 @@ function saveRecord(value){
   return false;
 }
 
-function clearScheduled(){
+function clearTimeouts(){
   timeoutIds.forEach(id=>clearTimeout(id));
   timeoutIds.clear();
+}
+
+function clearScheduled(){
+  clearTimeouts();
   if(echoInterval){ clearInterval(echoInterval); echoInterval = 0; }
 }
 
@@ -253,7 +257,8 @@ function startDodge(){
 
 function updateDodgeHud(){
   if(!state) return;
-  const dots = Array.from({length:state.lives},(_,i)=>i<state.lives?'●':'○').join(' ');
+  const total = GAMES.dodge.modes[modeId].lives;
+  const dots = Array.from({length:total},(_,i)=>i<state.lives?'●':'○').join(' ');
   updateHud(state.score,'VIES',dots);
 }
 
@@ -270,7 +275,8 @@ function moveDodge(direction){
 
 function spawnWave(){
   const config = GAMES.dodge.modes[modeId];
-  const lanes = [0,1,2].sort(()=>Math.random()-.5);
+  const lanes = [0,1,2];
+  for(let i=lanes.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[lanes[i],lanes[j]]=[lanes[j],lanes[i]];}
   const count = Math.random()<config.multi ? 2 : 1;
   const blocked = lanes.slice(0,count);
   blocked.forEach(lane=>state.objects.push({lane,y:-34,type:'hazard',size:24}));
@@ -289,6 +295,7 @@ function dodgeLoop(now){
   lastFrame = now;
   const config = GAMES.dodge.modes[modeId];
   state.elapsed += dt/1000;
+  state.score = Math.floor(state.elapsed*config.scoreRate + state.gems*12);
   state.invulnerable = Math.max(0,state.invulnerable-dt);
   state.flash = Math.max(0,state.flash-dt);
   const difficulty = 1 + Math.min(1.45,state.elapsed/48);
@@ -462,7 +469,7 @@ function flashPad(cell){
 
 function playEchoSequence(){
   if(!state || phase==='over') return;
-  clearScheduled();
+  clearTimeouts();
   phase='showing';
   state.inputIndex=0;
   echoPads.forEach(pad=>{pad.disabled=true;pad.classList.remove('active');});
@@ -564,11 +571,6 @@ function resumeGame(){
     setStartButton('RECOMMENCER',true);
     playEchoSequence();
   }
-}
-
-function openMiniGameCard(event){
-  const button=event.target.closest('[data-open-mini]');
-  if(button) openGame(button.dataset.openMini);
 }
 
 document.querySelectorAll('[data-open-mini]').forEach(button=>button.addEventListener('click',()=>openGame(button.dataset.openMini)));
