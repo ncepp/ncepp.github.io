@@ -606,3 +606,5 @@ body[data-theme="dark"] .echo-pad.correct::after,body[data-theme="dark"] .echo-p
 .mini-screen:not([hidden]){animation:miniScreenIn .36s cubic-bezier(.2,.8,.2,1) both}
 @keyframes miniScreenIn{from{opacity:0;transform:translate(-50%,14px) scale(.99)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.mini-screen:not([hidden]){animation:none!important}}
+
+.home-mode-select.view-leave-right{transform:translateX(22px)}
