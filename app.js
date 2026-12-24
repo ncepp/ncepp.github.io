@@ -877,30 +877,42 @@ function renderTrophies() {
   const list = $('trophy-list');
   if (!list) return;
   list.replaceChildren();
+  const rarityOrder = ['Commun','Peu commun','Rare','Épique','Légendaire','Mythique'];
   let total = 0;
-  allTrophyDefinitions.forEach(badge => {
-    const count = Number(stats.badges[badge.id]) || 0;
-    total += count;
-    const item = document.createElement('div');
-    item.className = 'trophy-item' + (count ? ' unlocked' : ' locked');
-    const icon = document.createElement('span');
-    icon.className = 'trophy-icon';
-    icon.textContent = count ? badge.icon : '🔒';
-    const details = document.createElement('div');
-    details.className = 'trophy-details';
-    const name = document.createElement('strong');
-    name.textContent = badge.name;
-    const desc = document.createElement('small');
-    desc.textContent = badge.game + ' · ' + badge.rarity + ' · ' + badge.desc;
-    item.dataset.rarity = badge.rarity;
-    details.append(name, desc);
-    const number = document.createElement('span');
-    number.className = 'trophy-count';
-    number.textContent = '×' + count;
-    item.append(icon, details, number);
-    list.appendChild(item);
+  let unlockedTypes = 0;
+  rarityOrder.forEach(rarity => {
+    const group = allTrophyDefinitions.filter(badge => badge.rarity === rarity);
+    if (!group.length) return;
+    const heading = document.createElement('h3');
+    heading.className = 'trophy-rarity-heading';
+    heading.dataset.rarity = rarity;
+    heading.textContent = rarity;
+    list.appendChild(heading);
+    group.forEach(badge => {
+      const count = Number(stats.badges[badge.id]) || 0;
+      total += count;
+      if (count > 0) unlockedTypes++;
+      const item = document.createElement('div');
+      item.className = 'trophy-item' + (count ? ' unlocked' : ' locked');
+      item.dataset.rarity = rarity;
+      const icon = document.createElement('span');
+      icon.className = 'trophy-icon';
+      icon.textContent = count ? badge.icon : '🔒';
+      const details = document.createElement('div');
+      details.className = 'trophy-details';
+      const name = document.createElement('strong');
+      name.textContent = badge.name;
+      const desc = document.createElement('small');
+      desc.textContent = badge.game + ' · ' + badge.desc;
+      details.append(name, desc);
+      const number = document.createElement('span');
+      number.className = 'trophy-count';
+      number.textContent = '×' + count;
+      item.append(icon, details, number);
+      list.appendChild(item);
+    });
   });
-  $('trophies-summary').textContent = total + ' badge' + (total > 1 ? 's' : '') + ' obtenu' + (total > 1 ? 's' : '') + ' · ' + allTrophyDefinitions.filter(b => (Number(stats.badges[b.id]) || 0) > 0).length + '/' + allTrophyDefinitions.length + ' types débloqués';
+  $('trophies-summary').textContent = total + ' badge' + (total > 1 ? 's' : '') + ' obtenu' + (total > 1 ? 's' : '') + ' · ' + unlockedTypes + '/' + allTrophyDefinitions.length + ' types débloqués';
 }
 const trophiesBackdrop = $('trophies-backdrop');
 $('open-trophies').addEventListener('click', () => {
