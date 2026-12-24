@@ -141,6 +141,7 @@ function stopSession(){
   clearScheduled();
   if(rafId) cancelAnimationFrame(rafId);
   rafId = 0;
+  pointerStart = null;
   phase = 'idle';
   phaseBeforePause = 'idle';
   state = null;
