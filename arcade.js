@@ -552,6 +552,7 @@ function pauseGame(){
     clearScheduled();
   }
   if(echoInterval){clearInterval(echoInterval);echoInterval=0;}
+  if(gameId==='echo') echoPads.forEach(pad=>{pad.disabled=true;pad.classList.remove('active');});
   phase='paused';
   setStatus('Partie en pause. Appuie sur REPRENDRE.');
   setStartButton('REPRENDRE',false);
@@ -605,6 +606,7 @@ document.addEventListener('keydown',event=>{
     event.preventDefault();moveDodge(1);
   }
 });
+window.addEventListener('pixelrush-theme-change',drawDodge);
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden) pauseGame();
   else if(phase==='paused') setStatus('Partie en pause. Appuie sur REPRENDRE.');
