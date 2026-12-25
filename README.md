@@ -1,60 +1,64 @@
 # Pixel Rush Arcade
 
-Pixel Rush est un petit univers arcade mobile-first composé de trois jeux indépendants. Le projet utilise du HTML, du CSS et du JavaScript natifs : aucun framework, aucune dépendance à installer et aucune étape de compilation.
+Pixel Rush est un univers arcade mobile-first composé de **6 mini-jeux addictifs** dans la même direction artistique pastel-néon (thèmes clair et sombre). Le projet utilise du HTML, du CSS et du JavaScript natifs : aucun framework, aucune dépendance à installer et aucune étape de compilation.
 
-## Les jeux
+## Les 6 jeux
 
-### Pixel Rush
-Jeu de précision et de timing : arrêter le curseur dans la zone cible, enchaîner les réussites et construire un meilleur score.
-- Classique : 3 vies.
-- Rush : 1 vie, vitesse plus élevée.
-- Endurance : 5 vies, rythme plus progressif.
+### ⚡ Pixel Rush
+Jeu de timing et de précision survolté :
+- Traînée comète lumineuse, hit-stop sur chaque **Parfait**, ondes de choc et confettis.
+- **Étoile dorée** bonus et **zones mouvantes** dès les niveaux avancés.
+- **Jauge Fever ×2** et **Bouclier** après 5 parfaits d'affilée.
+- Modes : Classique (3 vies), Rush (1 vie, ×1.5), Endurance (5 vies).
 
-### Neon Dodge
-Jeu d'esquive sur trois voies. Déplacer le joueur à gauche ou à droite pour éviter les blocs et récupérer les éclats.
-- Classique : 3 vies et difficulté progressive.
-- Rush : 1 vie et vagues plus rapides.
-- Endurance : 5 vies et montée en difficulté plus lente.
+### 🛸 Neon Dodge
+Esquive sur trois voies avec déplacements fluides et inclinaison du vaisseau :
+- Bonus de **frôlage** quand un obstacle passe sur une voie adjacente.
+- Éclats dorés à combo et orbe **Bouclier**.
+- Modes : Classique, Rush, Endurance.
 
-### Echo Grid
-Jeu de mémoire sur une grille de neuf cases. Observer une séquence lumineuse puis la reproduire.
-- Classique : 3 erreurs autorisées.
-- Sprint : temps limité, gagné à chaque manche et perdu en cas d'erreur.
-- Miroir : reproduire la séquence dans l'ordre inverse, avec une seule erreur autorisée.
+### 🧠 Echo Grid
+Jeu de mémoire musicale sur une grille 3×3 avec indicateur de progression :
+- Modes : Classique (3 erreurs), Sprint (45 s chrono), Miroir (ordre inversé).
+
+### 🏗️ Stack Pulse *(nouveau)*
+Empilement de blocs pastel inspiré des jeux viraux de précision :
+- Découpe physique des blocs qui dépassent.
+- Série de **Parfaits** avec gamme musicale ascendante et bonus d'agrandissement après 3 parfaits d'affilée.
+- Modes : Classique, Turbo (×1.5), Zen.
+
+### 🎨 Color Flux *(nouveau)*
+Réflexe Stroop ultra-rapide :
+- Touche la bonne couleur avant que la jauge ne se vide.
+- Modes : Encre (couleur du texte), Blitz 30s (+1 s par série de 5), Piège (alterne entre Encre et Mot !).
+
+### 🌀 Orbit Snap *(nouveau)*
+Timing circulaire hypnotique en un tap :
+- Stoppe l'orbe pile dans l'arc lumineux pour inverser son sens et activer le Fever ×2.
+- Modes : Classique, Fluide (1 vie, ×2), Double (avec arc doré bonus).
 
 ## Structure du projet
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | Accueil, navigation, écrans de jeu et fenêtres de réglages |
-| `styles.css` | Identité visuelle, mise en page responsive et thèmes clair/sombre |
-| `app.js` | Jeu Pixel Rush, trophées, statistiques, son, thème et partage |
-| `arcade.js` | Logique indépendante de Neon Dodge et Echo Grid |
+| `index.html` | Accueil 6 jeux, sélecteur de mode, écrans de jeu, trophées filtrables et réglages |
+| `styles.css` | Design system unifié, transitions GPU fluides et thèmes clair/sombre |
+| `core.js` | Moteur partagé : synthèse Web Audio, canvas DPR, pool de particules/confettis et stockage en cache |
+| `app.js` | Logique de Pixel Rush, trophées globaux, thème, partage 9:16 et navigation |
+| `arcade.js` | Logique de Neon Dodge, Echo Grid, Stack Pulse, Color Flux et Orbit Snap |
 | `a-propos.html` | Présentation des jeux |
 | `confidentialite.html` | Informations sur le stockage local et les services tiers |
 
 ## Données et sauvegarde
 
-Aucun compte n'est nécessaire. Les données sont conservées dans le stockage local du navigateur :
-- `pixelrush-v3` : scores du jeu principal, statistiques, trophées et préférences.
-- `pixelrush-arcade-v1` : records de Neon Dodge et Echo Grid, séparés par jeu et par mode.
-
-Effacer les données du site dans le navigateur efface également ces sauvegardes. Les scores ne sont pas envoyés à un serveur dans la version actuelle.
+Aucune inscription requise. Les sauvegardes restent locales :
+- `pixelrush-v3` : scores Pixel Rush, statistiques, trophées, thème et son.
+- `pixelrush-arcade-v1` : records séparés par jeu et par mode pour les 5 mini-jeux.
 
 ## Développement
-
-Le site peut être servi avec n'importe quel serveur statique. Par exemple, depuis le dossier du projet :
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Ouvrir ensuite `http://localhost:8000`. Le son démarre après une interaction de l'utilisateur, conformément aux restrictions habituelles des navigateurs mobiles. Les fonctions de partage dépendent des possibilités du navigateur et de l'appareil.
-
-## Principes de maintenance
-
-- Garder chaque jeu indépendant afin qu'une modification ne casse pas les autres.
-- Garder les records séparés par jeu et par mode.
-- Arrêter les animations et minuteries lors d'une sortie ou d'une mise en arrière-plan.
-- Éviter les effets coûteux en boucle d'animation, surtout sur mobile.
-- Mettre à jour les paramètres de cache dans `index.html` lorsqu'un fichier CSS ou JavaScript change.
+Ouvrir `http://localhost:8000`.

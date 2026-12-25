@@ -4,130 +4,377 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#fff8ed">
-<meta name="description" content="PIXEL RUSH : trois mini-jeux arcade originaux de réflexe, d’esquive et de mémoire. Joue et bats tes records.">
-<title>PIXEL RUSH — Un tap. Un défi.</title>
+<meta name="description" content="PIXEL RUSH : six mini-jeux arcade ultra-addictifs de timing, d’esquive, de mémoire, d’empilement, de couleurs et d’orbite. Bats tes records.">
+<title>PIXEL RUSH — 6 jeux arcade ultra-addictifs</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23b9ed65'/%3E%3Ctext x='32' y='44' font-family='system-ui,sans-serif' font-weight='900' font-size='38' text-anchor='middle' fill='%2326331b'%3EP%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261225-1">
-<script src="app.js?v=20261225-1" defer></script>
-<script src="arcade.js?v=20261225-1" defer></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500;700&family=Manrope:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261225-3">
+<script src="core.js?v=20261225-3" defer></script>
+<script src="app.js?v=20261225-3" defer></script>
+<script src="arcade.js?v=20261225-3" defer></script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6236558595801212"
      crossorigin="anonymous"></script>
 </head>
 <body>
-<div class="glow glow-a"></div><div class="glow glow-b"></div>
-<header class="topbar"><a class="brand" href="#"><span class="brand-icon">P</span> PIXEL<span class="brand-light">RUSH</span></a><div class="top-actions"><button id="open-trophies" class="top-action" type="button" aria-haspopup="dialog">🏆 <span>TROPHÉES</span></button><button id="open-settings" class="top-action settings-top" type="button" aria-label="Ouvrir les paramètres" aria-haspopup="dialog">⚙️ <span>PARAMÈTRES</span></button></div></header>
+<div class="glow glow-a" aria-hidden="true"></div>
+<div class="glow glow-b" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" id="brand-home" href="#" aria-label="Retour à l'accueil Pixel Rush">
+    <span class="brand-icon">P</span> PIXEL<span class="brand-light">RUSH</span>
+  </a>
+  <div class="top-actions">
+    <button id="open-trophies" class="top-action" type="button" aria-haspopup="dialog">🏆 <span>TROPHÉES</span></button>
+    <button id="open-settings" class="top-action settings-top" type="button" aria-label="Ouvrir les paramètres" aria-haspopup="dialog">⚙️ <span>RÉGLAGES</span></button>
+  </div>
+</header>
+
 <main id="app-main">
-<section class="home-screen" id="home">
-<div class="home-content" id="home-game-select">
-  <div class="home-mark"><span class="brand-icon">P</span> PIXEL<span>RUSH</span></div>
-  <div class="home-eyebrow"><span class="live-dot"></span> ARCADE · 3 UNIVERS</div>
-  <h1>CHOISIS<br><span>TON JEU.</span></h1>
-  <p class="home-lead">Trois jeux originaux. Trois façons de relever le défi.</p>
-  <div class="arcade-grid arcade-grid-home" aria-label="Choisir un jeu">
-    <button class="arcade-card" type="button" data-open-game="pixel"><span class="arcade-icon">⚡</span><span class="arcade-copy"><strong>PIXEL RUSH</strong><small>Le timing, la précision et les combos.</small></span><span class="arcade-tag">3 MODES ↗</span></button>
-    <button class="arcade-card" type="button" data-open-game="dodge"><span class="arcade-icon">🛸</span><span class="arcade-copy"><strong>NEON DODGE</strong><small>Trois voies. Des obstacles. Garde le cap.</small></span><span class="arcade-tag">3 MODES ↗</span></button>
-    <button class="arcade-card" type="button" data-open-game="echo"><span class="arcade-icon">🧠</span><span class="arcade-copy"><strong>ECHO GRID</strong><small>Mémorise les séquences et déjoue le miroir.</small></span><span class="arcade-tag">3 MODES ↗</span></button>
-  </div>
-  <div class="home-tools"><span id="home-record">RECORD : 0</span></div>
-  <div class="daily-mission" id="daily-mission"><span>OBJECTIF DU JOUR</span><strong>Atteins 500 points en une partie</strong><small>Un nouveau défi chaque jour.</small></div>
-  <p class="home-footnote">PIXEL RUSH · FAIT POUR LES DÉFIS ENTRE AMIS</p>
-  <nav class="home-footer" aria-label="Informations"><a href="a-propos.html">À PROPOS</a><a href="confidentialite.html">CONFIDENTIALITÉ</a><a href="mentions-legales.html">MENTIONS LÉGALES</a></nav>
-</div>
-<div class="home-content home-mode-select" id="home-mode-select" hidden aria-live="polite">
-  <button class="home-back" id="mode-back" type="button">↩ TOUS LES JEUX</button>
-  <div class="home-eyebrow"><span class="live-dot"></span> CHOISIS TA DIFFICULTÉ</div>
-  <h2 id="home-mode-title">PIXEL RUSH</h2>
-  <p class="home-lead" id="home-mode-desc">Choisis le mode qui te ressemble.</p>
-  <div class="home-mode-list" id="home-mode-list"></div>
-  <p class="home-footnote">Tu pourras changer de mode après être revenu au menu.</p>
-</div>
-</section><section class="shell game-screen" id="main-game-screen" aria-label="Jeu" aria-hidden="true">
-<section class="intro">
-  <div class="eyebrow"><span class="live-dot"></span> TESTE TES RÉFLEXES</div>
-  <h1>Un tap.<br><span>Un timing parfait.</span></h1>
-  <p class="lead">Arrête le curseur dans la zone. Plus tu avances, plus ça devient rapide. Jusqu'où iras-tu ?</p>
-</section>
-<div class="mode-briefing pixel-briefing" id="pixel-briefing">
-  <div class="briefing-copy"><span class="briefing-kicker" id="pixel-briefing-title">MODE CLASSIQUE</span><p id="pixel-briefing-description">3 vies · difficulté progressive.</p></div>
-  <label class="briefing-check"><input id="pixel-understood" type="checkbox"><span>COMPRIS !</span></label>
-</div>
-<section class="game-card" aria-label="Jeu Pixel Rush">
-  <div class="mode-ribbon" id="mode-ribbon">MODE CLASSIQUE <div class="ribbon-actions"><span id="combo">COMBO ×1</span><button id="back-home" class="back-home" type="button" aria-label="Retour au menu principal">↩ MENU</button></div></div><div class="score-row">
-    <div><span class="stat-label">SCORE</span><strong id="score">0</strong></div>
-    <div class="center-stat"><span class="stat-label">NIVEAU</span><strong id="level">1</strong></div>
-    <div class="right-stat"><span class="stat-label">RECORD</span><strong id="best">0</strong></div>
-  </div>
-  <div class="lives" id="lives" aria-label="3 vies"><i></i><i></i><i></i></div>
-  <div class="arena-wrap">
-    <canvas id="arena" width="640" height="180" aria-label="Curseur à arrêter dans la zone lumineuse"></canvas>
-    <div class="arena-hint" id="hint">APPUIE POUR COMMENCER</div>
-  </div>
-  <div class="precision-legend" aria-label="Zones de précision">
-    <span class="legend-hit"><i></i> TOUCHÉ</span>
-    <span class="legend-near"><i></i> PRESQUE</span>
-    <span class="legend-perfect"><i></i> PARFAIT</span>
-  </div>
-  <div class="feedback" id="feedback">Prêt à relever le défi ?</div><div class="run-stats"><span>MEILLEURE SÉRIE <strong id="best-combo">0</strong></span><span>PRÉCISIONS <strong id="perfect-count">0</strong></span></div>
-  <button class="play-button" id="play" type="button">JOUER <span>↗</span></button>
-  <p class="microcopy">Tape n'importe où dans la zone de jeu pour arrêter le curseur.</p>
-</section>
-<section class="share-panel" id="share-panel" hidden>
-  <div><span class="share-kicker">RÉSULTAT DE LA PARTIE</span><h2 id="result-title">Tu peux faire mieux ?</h2><p id="result-detail">Partage ton résultat et défie tes amis.</p><div class="achievement" id="achievement"></div></div><button class="share-button" id="share" type="button">PARTAGER MON SCORE <span>↗</span></button>
-</section>
-<footer><span>PIXEL RUSH</span><nav aria-label="Informations"><a href="a-propos.html">À PROPOS</a><a href="confidentialite.html">CONFIDENTIALITÉ</a><a href="mentions-legales.html">MENTIONS LÉGALES</a></nav></footer>
-</section>
-<section class="mini-screen shell" id="mini-screen" aria-hidden="true" hidden aria-label="Mini-jeu">
-  <header class="mini-header">
-    <div><span class="eyebrow" id="mini-eyebrow">ARCADE · AGILITÉ</span><h1 id="mini-title">NEON DODGE</h1><p class="lead" id="mini-desc"></p></div>
-    <button class="back-home mini-back" id="mini-back" type="button">↩ MENU</button>
-  </header>
-  <section class="mini-card">
-    <div class="mode-briefing mini-briefing" id="mini-briefing">
-      <div class="briefing-copy"><span class="briefing-kicker" id="mini-mode-name">MODE CLASSIQUE</span><p id="mini-mode-description">Choisis ton défi et lis les règles.</p></div>
-      <label class="briefing-check"><input id="mini-understood" type="checkbox"><span>COMPRIS !</span></label>
-    </div>
-    <div class="mini-hud">
-      <div><span>POINTS</span><strong id="mini-score">0</strong></div>
-      <div class="mini-hud-center"><span id="mini-middle-label">VIES</span><strong id="mini-middle">● ● ●</strong></div>
-      <div class="mini-hud-right"><span>RECORD</span><strong id="mini-best">0</strong></div>
-    </div>
-    <div class="mini-stage">
-      <div class="dodge-view" id="dodge-view">
-        <canvas id="dodge-canvas" width="480" height="560" aria-label="Jeu Neon Dodge : évite les obstacles en changeant de voie"></canvas>
-        <div class="dodge-controls"><button id="dodge-left" type="button" aria-label="Aller à gauche">←</button><span>CHANGER DE VOIE</span><button id="dodge-right" type="button" aria-label="Aller à droite">→</button></div>
-      </div>
-      <div class="echo-view" id="echo-view" hidden>
-        <div class="echo-grid" id="echo-grid" aria-label="Grille de mémoire">
-          <button class="echo-pad" type="button" data-cell="0" aria-label="Case 1"></button>
-          <button class="echo-pad" type="button" data-cell="1" aria-label="Case 2"></button>
-          <button class="echo-pad" type="button" data-cell="2" aria-label="Case 3"></button>
-          <button class="echo-pad" type="button" data-cell="3" aria-label="Case 4"></button>
-          <button class="echo-pad" type="button" data-cell="4" aria-label="Case 5"></button>
-          <button class="echo-pad" type="button" data-cell="5" aria-label="Case 6"></button>
-          <button class="echo-pad" type="button" data-cell="6" aria-label="Case 7"></button>
-          <button class="echo-pad" type="button" data-cell="7" aria-label="Case 8"></button>
-          <button class="echo-pad" type="button" data-cell="8" aria-label="Case 9"></button>
+  <!-- ── HOME SCREEN (Game Picker <-> Mode Picker) ── -->
+  <section class="home-screen view-layer" id="home" data-subview="games" aria-label="Accueil Arcade">
+    <div class="home-stage">
+      <div class="home-content" id="home-game-select">
+        <div class="home-hero">
+          <div class="home-eyebrow"><span class="live-dot"></span> ARCADE · 6 JEUX · 18 MODES</div>
+          <h1>UN TAP.<br><span>UN DÉFI.</span></h1>
+          <p class="home-lead">Six jeux ultra-rapides taillés pour enchaîner les records et défier tes amis.</p>
         </div>
-        <p class="echo-note">Observe les flashs, puis touche les cases dans le bon ordre.</p>
+
+        <div class="arcade-grid-home" aria-label="Choisir un jeu">
+          <button class="arcade-card" type="button" data-open-game="pixel" data-accent="lime">
+            <div class="arcade-card-top">
+              <span class="arcade-icon">⚡</span>
+              <span class="arcade-badge-new">STAR</span>
+            </div>
+            <div class="arcade-copy">
+              <strong>PIXEL RUSH</strong>
+              <small>Timing, Fever ×2 et précision laser.</small>
+            </div>
+            <div class="arcade-meta">
+              <span class="arcade-best" data-best-game="pixel">REC. 0</span>
+              <span class="arcade-tag">JOUER ↗</span>
+            </div>
+          </button>
+
+          <button class="arcade-card" type="button" data-open-game="dodge" data-accent="purple">
+            <div class="arcade-card-top">
+              <span class="arcade-icon">🛸</span>
+            </div>
+            <div class="arcade-copy">
+              <strong>NEON DODGE</strong>
+              <small>Trois voies, boucliers et frôlages.</small>
+            </div>
+            <div class="arcade-meta">
+              <span class="arcade-best" data-best-game="dodge">REC. 0</span>
+              <span class="arcade-tag">JOUER ↗</span>
+            </div>
+          </button>
+
+          <button class="arcade-card" type="button" data-open-game="echo" data-accent="blue">
+            <div class="arcade-card-top">
+              <span class="arcade-icon">🧠</span>
+            </div>
+            <div class="arcade-copy">
+              <strong>ECHO GRID</strong>
+              <small>Séquences musicales et mode miroir.</small>
+            </div>
+            <div class="arcade-meta">
+              <span class="arcade-best" data-best-game="echo">REC. 0</span>
+              <span class="arcade-tag">JOUER ↗</span>
+            </div>
+          </button>
+
+          <button class="arcade-card" type="button" data-open-game="stack" data-accent="gold">
+            <div class="arcade-card-top">
+              <span class="arcade-icon">🏗️</span>
+              <span class="arcade-badge-new">NEW</span>
+            </div>
+            <div class="arcade-copy">
+              <strong>STACK PULSE</strong>
+              <small>Empile, découpe, aligne parfait.</small>
+            </div>
+            <div class="arcade-meta">
+              <span class="arcade-best" data-best-game="stack">REC. 0</span>
+              <span class="arcade-tag">JOUER ↗</span>
+            </div>
+          </button>
+
+          <button class="arcade-card" type="button" data-open-game="flux" data-accent="pink">
+            <div class="arcade-card-top">
+              <span class="arcade-icon">🎨</span>
+              <span class="arcade-badge-new">NEW</span>
+            </div>
+            <div class="arcade-copy">
+              <strong>COLOR FLUX</strong>
+              <small>L’encre ou le mot ? Réagis vite.</small>
+            </div>
+            <div class="arcade-meta">
+              <span class="arcade-best" data-best-game="flux">REC. 0</span>
+              <span class="arcade-tag">JOUER ↗</span>
+            </div>
+          </button>
+
+          <button class="arcade-card" type="button" data-open-game="orbit" data-accent="mint">
+            <div class="arcade-card-top">
+              <span class="arcade-icon">🌀</span>
+              <span class="arcade-badge-new">NEW</span>
+            </div>
+            <div class="arcade-copy">
+              <strong>ORBIT SNAP</strong>
+              <small>Stoppe l’orbe pile dans l’arc.</small>
+            </div>
+            <div class="arcade-meta">
+              <span class="arcade-best" data-best-game="orbit">REC. 0</span>
+              <span class="arcade-tag">JOUER ↗</span>
+            </div>
+          </button>
+        </div>
+
+        <div class="home-bottom-row">
+          <div class="home-record-pill"><span id="home-record">RECORD : 0</span></div>
+          <div class="daily-mission" id="daily-mission">
+            <span>DÉFI DU JOUR</span>
+            <strong>500 pts sur Pixel Rush</strong>
+          </div>
+        </div>
+
+        <nav class="home-footer" aria-label="Informations">
+          <a href="a-propos.html">À PROPOS</a>
+          <a href="confidentialite.html">CONFIDENTIALITÉ</a>
+          <a href="mentions-legales.html">MENTIONS LÉGALES</a>
+        </nav>
+      </div>
+
+      <div class="home-content home-mode-select" id="home-mode-select" aria-live="polite">
+        <button class="home-back" id="mode-back" type="button">↩ TOUS LES JEUX</button>
+        <div class="mode-header-block">
+          <div class="mode-game-icon" id="home-mode-icon">⚡</div>
+          <div class="home-eyebrow"><span class="live-dot"></span> CHOISIS TON MODE</div>
+          <h2 id="home-mode-title">PIXEL RUSH</h2>
+          <p class="home-lead" id="home-mode-desc">Choisis le rythme qui te fait vibrer.</p>
+        </div>
+        <div class="home-mode-list" id="home-mode-list"></div>
+        <p class="home-footnote">Records sauvegardés automatiquement pour chaque mode.</p>
       </div>
     </div>
-    <p class="mini-status" id="mini-status" role="status" aria-live="polite">Prêt à jouer ?</p>
-    <button class="mini-start" id="mini-start" type="button">COMMENCER</button>
-    <p class="mini-footnote">Tes records sont enregistrés séparément pour chaque mode.</p>
   </section>
-</section>
+
+  <!-- ── FLAGSHIP GAME: PIXEL RUSH ── -->
+  <section class="shell game-screen view-layer" id="main-game-screen" aria-label="Pixel Rush" aria-hidden="true">
+    <div class="rule-banner" id="pixel-briefing">
+      <p><strong id="pixel-briefing-title">MODE CLASSIQUE</strong> — <span id="pixel-briefing-description">Arrête le curseur dans la zone lumineuse. Enchaîne les parfaits pour le Fever ×2.</span></p>
+    </div>
+
+    <section class="game-card" id="pixel-card" aria-label="Jeu Pixel Rush">
+      <div class="mode-ribbon" id="mode-ribbon">
+        <div class="ribbon-left">
+          <span id="mode-label">MODE CLASSIQUE</span>
+          <span class="shield-badge" id="shield-badge" hidden>🛡️ BOUCLIER</span>
+        </div>
+        <div class="ribbon-actions">
+          <span id="combo">COMBO ×1</span>
+          <button id="back-home" class="back-home" type="button" aria-label="Retour au menu principal">↩ MENU</button>
+        </div>
+      </div>
+
+      <div class="score-row">
+        <div><span class="stat-label">SCORE</span><strong id="score">0</strong></div>
+        <div class="center-stat"><span class="stat-label">NIVEAU</span><strong id="level">1</strong></div>
+        <div class="right-stat"><span class="stat-label">RECORD</span><strong id="best">0</strong></div>
+      </div>
+
+      <div class="lives" id="lives" aria-label="3 vies"><i></i><i></i><i></i></div>
+
+      <div class="arena-wrap" id="arena-wrap">
+        <canvas id="arena" width="640" height="210" aria-label="Curseur à arrêter dans la zone lumineuse"></canvas>
+        <div class="arena-hint" id="hint">TAPE POUR COMMENCER</div>
+      </div>
+
+      <div class="fever-wrap" aria-label="Jauge Fever">
+        <span class="fever-label" id="fever-label">FEVER 0%</span>
+        <div class="fever-track"><div class="fever-fill" id="fever-fill"></div></div>
+        <span class="record-progress-label" id="record-gap"></span>
+      </div>
+
+      <div class="precision-legend" aria-label="Zones de précision">
+        <span class="legend-hit"><i></i> TOUCHÉ</span>
+        <span class="legend-near"><i></i> PRESQUE</span>
+        <span class="legend-perfect"><i></i> PARFAIT</span>
+        <span class="legend-bonus"><i></i> ÉTOILE</span>
+      </div>
+
+      <div class="feedback" id="feedback">Prêt à battre ton record ?</div>
+
+      <div class="run-stats">
+        <span>MEILLEUR COMBO <strong id="best-combo">0</strong></span>
+        <span>PARFAITS <strong id="perfect-count">0</strong></span>
+      </div>
+
+      <button class="play-button" id="play" type="button">JOUER <span>↗</span></button>
+      <p class="microcopy">Tape n’importe où dans la zone (ou Espace) pour stopper le curseur.</p>
+    </section>
+
+    <section class="share-panel" id="share-panel" hidden>
+      <div>
+        <span class="share-kicker">RÉSULTAT DE LA PARTIE</span>
+        <h2 id="result-title">Tu peux faire mieux ?</h2>
+        <p id="result-detail">Partage ton score et défie tes amis.</p>
+        <div class="achievement" id="achievement"></div>
+      </div>
+      <button class="share-button" id="share" type="button">PARTAGER <span>↗</span></button>
+    </section>
+
+    <footer>
+      <span>PIXEL RUSH ARCADE</span>
+      <nav aria-label="Informations">
+        <a href="a-propos.html">À PROPOS</a>
+        <a href="confidentialite.html">CONFIDENTIALITÉ</a>
+        <a href="mentions-legales.html">MENTIONS LÉGALES</a>
+      </nav>
+    </footer>
+  </section>
+
+  <!-- ── MINI-GAMES UNIFIED SCREEN ── -->
+  <section class="mini-screen view-layer" id="mini-screen" aria-hidden="true" aria-label="Mini-jeu">
+    <header class="mini-header">
+      <div>
+        <span class="eyebrow" id="mini-eyebrow">ARCADE · AGILITÉ</span>
+        <h1 id="mini-title">NEON DODGE</h1>
+      </div>
+      <button class="back-home mini-back" id="mini-back" type="button">↩ MENU</button>
+    </header>
+
+    <section class="mini-card" id="mini-card">
+      <div class="rule-banner" id="mini-briefing">
+        <p><strong id="mini-mode-name">MODE CLASSIQUE</strong> — <span id="mini-mode-description">Esquive et enchaîne les éclats.</span></p>
+      </div>
+
+      <div class="mini-hud">
+        <div><span>POINTS</span><strong id="mini-score">0</strong></div>
+        <div class="mini-hud-center"><span id="mini-middle-label">VIES</span><strong id="mini-middle">● ● ●</strong></div>
+        <div class="mini-hud-right"><span>RECORD</span><strong id="mini-best">0</strong></div>
+      </div>
+
+      <div class="mini-stage" id="mini-stage">
+        <!-- 1. Neon Dodge -->
+        <div class="dodge-view" id="dodge-view">
+          <canvas id="dodge-canvas" width="480" height="560" aria-label="Neon Dodge : évite les obstacles"></canvas>
+          <div class="dodge-controls">
+            <button id="dodge-left" type="button" aria-label="Aller à gauche">←</button>
+            <span>GLISSE OU FLÈCHES</span>
+            <button id="dodge-right" type="button" aria-label="Aller à droite">→</button>
+          </div>
+        </div>
+
+        <!-- 2. Echo Grid -->
+        <div class="echo-view" id="echo-view" hidden>
+          <div class="echo-progress" id="echo-progress" aria-hidden="true"></div>
+          <div class="echo-grid" id="echo-grid" aria-label="Grille de mémoire">
+            <button class="echo-pad" type="button" data-cell="0" aria-label="Case 1"></button>
+            <button class="echo-pad" type="button" data-cell="1" aria-label="Case 2"></button>
+            <button class="echo-pad" type="button" data-cell="2" aria-label="Case 3"></button>
+            <button class="echo-pad" type="button" data-cell="3" aria-label="Case 4"></button>
+            <button class="echo-pad" type="button" data-cell="4" aria-label="Case 5"></button>
+            <button class="echo-pad" type="button" data-cell="5" aria-label="Case 6"></button>
+            <button class="echo-pad" type="button" data-cell="6" aria-label="Case 7"></button>
+            <button class="echo-pad" type="button" data-cell="7" aria-label="Case 8"></button>
+            <button class="echo-pad" type="button" data-cell="8" aria-label="Case 9"></button>
+          </div>
+          <p class="echo-note" id="echo-note">Observe les flashs, puis reproduis la séquence.</p>
+        </div>
+
+        <!-- 3. Stack Pulse -->
+        <div class="stack-view" id="stack-view" hidden>
+          <canvas id="stack-canvas" width="390" height="520" aria-label="Stack Pulse : empile les blocs parfaitement"></canvas>
+        </div>
+
+        <!-- 4. Color Flux -->
+        <div class="flux-view" id="flux-view" hidden>
+          <div class="flux-timer-track"><div class="flux-timer-fill" id="flux-timer-fill"></div></div>
+          <div class="flux-stage-card" id="flux-stage-card">
+            <span class="flux-rule-pill" id="flux-rule-pill">COULEUR DE L'ENCRE</span>
+            <div class="flux-word" id="flux-word">LIME</div>
+            <span class="flux-streak" id="flux-streak">Prêt à réagir ?</span>
+          </div>
+          <div class="flux-grid" id="flux-grid">
+            <button class="flux-pad" type="button" data-flux="0"><span class="flux-swatch"></span><span class="flux-label">LIME</span></button>
+            <button class="flux-pad" type="button" data-flux="1"><span class="flux-swatch"></span><span class="flux-label">BLEU</span></button>
+            <button class="flux-pad" type="button" data-flux="2"><span class="flux-swatch"></span><span class="flux-label">CORAIL</span></button>
+            <button class="flux-pad" type="button" data-flux="3"><span class="flux-swatch"></span><span class="flux-label">VIOLET</span></button>
+          </div>
+        </div>
+
+        <!-- 5. Orbit Snap -->
+        <div class="orbit-view" id="orbit-view" hidden>
+          <canvas id="orbit-canvas" width="440" height="440" aria-label="Orbit Snap : arrête l'orbe dans l'arc lumineux"></canvas>
+        </div>
+      </div>
+
+      <p class="mini-status" id="mini-status" role="status" aria-live="polite">Prêt à jouer ?</p>
+      <button class="mini-start" id="mini-start" type="button">JOUER ↗</button>
+    </section>
+  </section>
 </main>
-<section class="trophies-backdrop" id="trophies-backdrop" hidden><div class="trophies-panel" role="dialog" aria-modal="true" aria-labelledby="trophies-title"><div class="settings-header"><div><span class="settings-kicker">COLLECTION</span><h2 id="trophies-title">Mes trophées 🏆</h2></div><button class="settings-close" id="close-trophies" type="button" aria-label="Fermer les trophées">✕</button></div><p class="trophies-summary" id="trophies-summary">0 badge obtenu</p><div class="trophy-list" id="trophy-list"></div><p class="settings-note">Chaque badge gagné est conservé ici, avec son nombre d’obtentions.</p></div></section>
+
+<!-- ── TROPHIES MODAL ── -->
+<section class="trophies-backdrop" id="trophies-backdrop" hidden>
+  <div class="trophies-panel" role="dialog" aria-modal="true" aria-labelledby="trophies-title">
+    <div class="settings-header">
+      <div>
+        <span class="settings-kicker">COLLECTION ARCADE</span>
+        <h2 id="trophies-title">Mes trophées 🏆</h2>
+      </div>
+      <button class="settings-close" id="close-trophies" type="button" aria-label="Fermer les trophées">✕</button>
+    </div>
+    <p class="trophies-summary" id="trophies-summary">0 badge obtenu</p>
+    <div class="trophy-filters" id="trophy-filters" role="tablist" aria-label="Filtrer par jeu">
+      <button class="trophy-filter is-active" type="button" data-filter="ALL">TOUS</button>
+      <button class="trophy-filter" type="button" data-filter="PIXEL RUSH">⚡ PIXEL</button>
+      <button class="trophy-filter" type="button" data-filter="NEON DODGE">🛸 DODGE</button>
+      <button class="trophy-filter" type="button" data-filter="ECHO GRID">🧠 ECHO</button>
+      <button class="trophy-filter" type="button" data-filter="STACK PULSE">🏗️ STACK</button>
+      <button class="trophy-filter" type="button" data-filter="COLOR FLUX">🎨 FLUX</button>
+      <button class="trophy-filter" type="button" data-filter="ORBIT SNAP">🌀 ORBIT</button>
+    </div>
+    <div class="trophy-list" id="trophy-list"></div>
+    <p class="settings-note">Chaque badge gagné est conservé localement sur ton appareil.</p>
+  </div>
+</section>
+
+<!-- ── SETTINGS MODAL ── -->
 <section class="settings-backdrop" id="settings-backdrop" hidden>
   <div class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-    <div class="settings-header"><div><span class="settings-kicker">PERSONNALISATION</span><h2 id="settings-title">Paramètres</h2></div><button class="settings-close" id="close-settings" type="button" aria-label="Fermer les paramètres">✕</button></div>
-    <div class="setting-row"><div><strong>Apparence</strong><small>Choisis ton ambiance de jeu</small></div><div class="theme-options theme-options-draggable" id="theme-options" role="group" aria-label="Choisir le thème"><span class="theme-option-highlight" id="theme-option-highlight" aria-hidden="true"></span><button id="theme-light" type="button" aria-pressed="true">☀️ Clair</button><button id="theme-dark" type="button" aria-pressed="false">🌙 Sombre</button><input id="theme-slider" class="theme-slider-hitbox" type="range" min="0" max="100" step="1" value="0" aria-label="Glisser entre le mode clair et le mode sombre" aria-valuetext="Mode clair"></div></div>
-    <div class="setting-row"><div><strong>Son</strong><small>Musique et effets sonores</small></div><button id="settings-sound" class="setting-switch" type="button" role="switch" aria-checked="true">ON</button></div>
-    <p class="settings-note">Tes préférences sont enregistrées automatiquement.</p>
+    <div class="settings-header">
+      <div>
+        <span class="settings-kicker">PERSONNALISATION</span>
+        <h2 id="settings-title">Réglages</h2>
+      </div>
+      <button class="settings-close" id="close-settings" type="button" aria-label="Fermer les paramètres">✕</button>
+    </div>
+    <div class="setting-row">
+      <div>
+        <strong>Apparence</strong>
+        <small>Choisis ton ambiance de jeu</small>
+      </div>
+      <div class="theme-options" id="theme-options" role="group" aria-label="Choisir le thème" data-theme-position="light">
+        <span class="theme-option-highlight" id="theme-option-highlight" aria-hidden="true"></span>
+        <button id="theme-light" type="button" aria-pressed="true">☀️ Clair</button>
+        <button id="theme-dark" type="button" aria-pressed="false">🌙 Sombre</button>
+      </div>
+    </div>
+    <div class="setting-row">
+      <div>
+        <strong>Son & musique</strong>
+        <small>Effets synthé et rythme adaptatif</small>
+      </div>
+      <button id="settings-sound" class="setting-switch" type="button" role="switch" aria-checked="true">ON</button>
+    </div>
+    <p class="settings-note">Tes scores, trophées et préférences sont sauvegardés automatiquement.</p>
   </div>
 </section>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
